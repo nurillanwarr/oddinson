@@ -5,12 +5,12 @@
 <h1 align="center">Oddinson</h1>
 
 <p align="center">
-  <strong>Personal Command Center, Floating Drop Shelf & Pixel Thor Companion for Windows</strong><br />
-  Built with <strong>Tauri v2 (Rust)</strong> + <strong>React 19</strong> + <strong>TypeScript</strong> + <strong>Tailwind CSS v4</strong> · ~3.9 MB Installer · 100% Offline-First
+  <strong>Personal Command Center, Floating Drop Shelf &amp; Pixel Thor Companion for Windows</strong><br />
+  Built with <strong>Tauri v2 (Rust)</strong> + <strong>React 19</strong> + <strong>TypeScript</strong> + <strong>Tailwind CSS v4</strong> · ~3 MB Installer · 100% Offline-First
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.5.2-38BDF8?style=flat-square" />
+  <img alt="Version" src="https://img.shields.io/badge/version-0.5.3-38BDF8?style=flat-square" />
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%2F11-1E1E1E?style=flat-square" />
   <img alt="Stack" src="https://img.shields.io/badge/stack-Tauri%20v2%20%7C%20Rust%20%7C%20React-FACC15?style=flat-square" />
   <img alt="License" src="https://img.shields.io/badge/license-MIT-22C55E?style=flat-square" />
@@ -18,125 +18,119 @@
 
 ---
 
-## Tentang Oddinson
+## Overview
 
-**Oddinson** adalah aplikasi desktop Windows ringan (~3.9 MB) yang berjalan di **System Tray** dan dirancang untuk menghilangkan friksi harian developer, desainer UI/UX, dan mahasiswa Informatika: bolak-balik Explorer, VS Code, Terminal, Figma, copy-paste referensi, dan merangkum konteks proyek untuk AI.
+**Oddinson** is a lightweight Windows desktop companion (~3 MB installer) that lives in your **System Tray** and removes daily context-switching friction for developers and designers — replacing repetitive `Alt+Tab` trips between File Explorer, VS Code, Terminal, Figma, and AI chat windows.
 
-Oddinson menggabungkan **3 permukaan kerja** dalam 1 aplikasi offline:
-1. **Command Palette (`Alt + Space`)** — Launcher multi-folder, status Git, dev server runner, clipboard history, snippets, AI Context Packer, Auto Git Progress Log, dan Smart Folder Watcher.
-2. **Floating Drop Shelf (`Alt + Q`)** — Wadah staging drag-and-drop file & screenshot lengkap dengan Quick Preview, konversi gambar/PDF offline, ekstraktor Color Palette (HEX + Tailwind), dan Windows native OCR.
-3. **Pixel Thor & Mjölnir Walking Pet** — Karakter pixel-art mini Thor yang berjalan di atas taskbar Windows, bisa menerima drop file langsung, bisa diangkat (*drag-to-lift*) lalu jatuh dengan gravitasi & *hero landing* petir.
+It combines **three focused surfaces** in a single offline-first app:
+1. **Command Palette (`Alt + Space`)** — Multi-folder project launcher, Git status viewer, live dev server runner, clipboard history, snippets, AI Context Packer, Auto Git Progress Log, and Smart Folder Watcher.
+2. **Floating Drop Shelf (`Alt + Q`)** — Always-on-top staging tray for files and screenshots with Quick Preview, offline image/PDF conversion, HEX + Tailwind Color Palette extraction, and Windows native OCR.
+3. **Pixel Thor &amp; Mjölnir Desktop Pet** — An interactive pixel-art Thor walking across your Windows taskbar that catches dropped files, unleashes lightning strikes, and supports drag-to-lift with gravity *hero landing*.
 
 ---
 
-## Fitur Utama
+## Features
 
 ### 1. Command Palette (`Alt + Space`)
-- **Projects & Multi-Folder Manager (`Ctrl + 1`)**:
-  - Auto-scan banyak folder root workspace (default `E:\Coding`, tambah folder lain lewat **Windows 11 File Explorer Picker**).
-  - Pin folder apa saja dari drive mana pun (`+ Tambah Folder`).
-  - Deteksi stack otomatis (`Next.js`, `React`, `Vite`, `Flutter`, `Laravel`, `Rust`, `Tauri`, `Python / AI`).
-  - Status Git real-time (`branch`, jumlah file berubah, commit terakhir).
-  - 1-klik buka **VS Code** (`Enter`), **Explorer**, **PowerShell Terminal**, simpan catatan *"terakhir sampai mana"*, serta **Run / Stop Dev Server** dengan live log streaming.
+- **Projects &amp; Multi-Folder Workspace (`Ctrl + 1`)**:
+  - Scans multiple workspace root folders (default `E:\Coding`; add any directory via the native Windows 11 File Explorer picker).
+  - Pin standalone folders from any drive (`+ Tambah Folder`) for 1-click access.
+  - Automatic tech stack detection (`Next.js`, `React`, `Vite`, `Flutter`, `Laravel`, `Rust`, `Tauri`, `Python / AI`).
+  - Live Git status (`branch`, uncommitted file count, latest commit message).
+  - Quick actions: open in **VS Code** (`Enter`), **Explorer**, or **PowerShell Terminal**, save per-project *"where I left off"* notes, and **Run / Stop Dev Servers** with live log streaming.
 - **Clipboard History (`Ctrl + 2`)**:
-  - Background watcher otomatis mencatat riwayat teks (maks. 100 item non-pin, deduplikasi otomatis).
-  - Pin item penting, cari cepat, ubah menjadi Snippet, serta **filter otomatis secret/API key** (`ghp_`, `sk-`, `AIza`, `-----BEGIN`, dll.) agar tidak tersimpan ke disk.
-- **Prompt & Code Snippets (`Ctrl + 3`)**:
-  - Simpan prompt AI, perintah `git`/`flutter`/`pnpm`, dan template favorit dengan kategori tag.
-- **AI & Automation (`Ctrl + 4`)**:
-  - **AI Context Packer**: pilih file proyek (atau preset `+ Git Modified` / `+ Docs (.md)`), tambahkan instruksi opsional, lalu 1-klik gabungkan menjadi 1 dokumen Markdown lengkap dengan estimasi token dan otomatis tersalin ke clipboard.
-  - **Auto Git Progress Log**: rangkum commit Git (1 hari / 7 hari / 30 hari) dari 1 proyek atau seluruh workspace menjadi laporan progres Markdown siap copy.
-  - **Smart Folder Watcher (Opt-in)**: pantau folder pilihan di background untuk otomatis memasukkan file baru ke Drop Shelf dan opsional membuat versi `.webp` ringan.
+  - Background Rust watcher records text copies (up to 100 unpinned items with automatic deduplication).
+  - Search, pin, promote to Snippet, and **automatic secret filtering** (skips common API key and private key prefixes such as `ghp_`, `github_pat_`, `sk-`, `AIza`, `AKIA`, `-----BEGIN `) so credentials are never persisted to disk.
+- **Prompt &amp; Code Snippets (`Ctrl + 3`)**:
+  - Store reusable AI prompts, terminal commands, and templates organized by category tags.
+- **AI &amp; Automation (`Ctrl + 4`)**:
+  - **AI Context Packer**: select project files (or use `+ Git Modified` / `+ Docs (.md)` presets), add an optional instruction note, and pack them into a clean Markdown context block with token estimation — automatically copied to your clipboard.
+  - **Auto Git Progress Log**: aggregates Git commits (1 day / 7 days / 30 days) across one project or your entire workspace into a ready-to-share Markdown progress report.
+  - **Smart Folder Watcher (Opt-in)**: monitors selected folders in the background to auto-add incoming files to the Drop Shelf and optionally generate lightweight `.webp` copies.
 
 ### 2. Floating Drop Shelf (`Alt + Q`)
-- **Drag & Drop File** dari Windows Explorer atau **Paste (`Ctrl + V`)** screenshot / gambar yang disalin dari browser (Pinterest, Unsplash, dll.).
-- **Multi-Select & Copy Multi-File (`Ctrl + C`)**: salin banyak file sekaligus ke clipboard Windows (`CF_HDROP`) lalu tinggal **`Ctrl + V`** ke Figma, Explorer, Notion, atau WhatsApp.
-- **Quick Preview (`Space`)**: preview cepat gambar (dengan ukuran & resolusi) atau isi file teks/kode.
-- **Offline Local Utilities**:
-  - **Image Convert**: ubah gambar ke `PNG`, `JPG`, `WebP`, atau `PDF` (tanpa internet & tanpa aplikasi tambahan).
-  - **Color Palette Extractor**: ekstrak 6 warna dominan (`#HEX`, `RGB`, dan token Tailwind terdekat) dengan 1-klik copy.
-  - **Windows Native OCR**: ekstrak teks dari gambar/screenshot menggunakan `Windows.Media.Ocr` bawaan Windows 10/11 secara offline.
+- **Drag &amp; Drop** local files from Windows Explorer or web images from your browser, or press **`Ctrl + V`** to capture screenshots, copied images, or image URLs straight into the Shelf.
+- **Multi-Select &amp; Multi-File Copy (`Ctrl + C`)**: copies selected files as native Windows `CF_HDROP` so you can paste them all at once (`Ctrl + V`) into Figma, Explorer, Notion, or messaging apps.
+- **Quick Preview (`Space`)**: instant preview for high-res images (with dimensions and file size) and text/code files.
+- **100% Offline Utilities**:
+  - **Image Converter**: convert images locally to `PNG`, `JPG`, `WebP`, or `PDF` (pure Rust PDF generation, no external binaries).
+  - **Color Palette Extractor**: extracts the top 6 dominant colors with `#HEX`, `RGB`, and nearest Tailwind CSS color tokens.
+  - **Windows Native OCR**: extracts text from screenshots and images offline using Windows 10/11 built-in `Windows.Media.Ocr`.
 
-### 3. Pixel Thor & Mjölnir Desktop Pet
-- **4-Frame Walk Cycle** dari ujung kiri ke ujung kanan layar di atas taskbar, lengkap dengan animasi jubah berkibar dan sesekali memutar Mjölnir saat idle.
-- **Drag-to-Lift + Gravity Hero Landing**: klik tahan & angkat Thor ke mana saja → lepaskan untuk melihat animasi jatuh gravitasi dan *hero landing* petir (`BOOM! ⚡`).
-- **Direct File Drop**: tarik file dari Explorer langsung ke Thor untuk langsung masuk ke Drop Shelf (`⚡ CAUGHT +N!`).
-- **Kontrol cepat**: klik kiri → buka/tutup Drop Shelf (`Alt + Q`), klik kanan → buka/tutup Command Palette (`Alt + Space`).
+### 3. Pixel Thor &amp; Mjölnir Desktop Pet
+- **4-Frame Walk Cycle**: patrols edge-to-edge above the Windows taskbar with cape flutter, Mjölnir spin idle animations, and occasional **God of Thunder** lightning strikes.
+- **Drag-to-Lift &amp; Hero Landing**: click and hold to lift Thor anywhere on screen, then release for a gravity drop and lightning *hero landing* (`BOOM! ⚡`).
+- **Direct Drop Target**: drop files or browser images directly onto Thor to catch them into the Drop Shelf (`⚡ CAUGHT!`).
+- **Controls**: left-click toggles **Drop Shelf (`Alt + Q`)**, double-click triggers a **lightning strike**, right-click toggles **Command Palette (`Alt + Space`)**.
 
-### 4. Native Windows Integration & Security
-- **System Tray** + opsi **Auto-start saat Windows menyala** di menu Settings (tanpa perlu membuka terminal).
-- **100% Offline & Local-First**: tidak mengirim data apa pun ke server eksternal; semua data disimpan di `%APPDATA%\com.oddinson.app\oddinson-data.json`.
-- **Hardened Security**: strict Content Security Policy (CSP), proteksi *path traversal*, validasi path perintah sistem, dan filter otomatis API key pada clipboard watcher.
+### 4. Privacy, Security &amp; Native Windows Integration
+- **100% Local &amp; Offline-First**: zero telemetry, zero accounts, and zero external API servers. Local state is stored in `%APPDATA%\com.oddinson.app\oddinson-data.json`.
+- **Autostart**: optional *"Start with Windows"* toggle in Settings (runs quietly in System Tray without any terminal window).
+- **Hardened by Default**: strict Content Security Policy (CSP), canonicalized path-traversal protection in Context Packer, strict path validation on system commands, and automatic secret filtering in clipboard history.
 
 ---
 
-## Pintasan Keyboard (Shortcuts)
+## Keyboard Shortcuts
 
-| Shortcut | Fungsi |
+| Shortcut | Action |
 |----------|--------|
-| `Alt + Space` | Buka / sembunyikan **Command Palette** dari aplikasi mana saja |
-| `Alt + Q` | Buka / sembunyikan **Floating Drop Shelf** dari aplikasi mana saja |
-| `Ctrl + 1 / 2 / 3 / 4` | Pindah tab (`Projects` / `Clipboard` / `Snippets` / `AI & Auto`) |
-| `↑` / `↓` & `Enter` | Navigasi daftar & jalankan aksi utama (Buka VS Code / Copy) |
-| `Ctrl + R` | Scan ulang seluruh workspace |
-| `Space` *(di Shelf)* | Quick Preview file terpilih |
-| `Ctrl + V` *(di Shelf)* | Paste screenshot / gambar dari clipboard ke Shelf |
-| `Ctrl + C` *(di Shelf)* | Salin file terpilih ke Windows Clipboard (`CF_HDROP`) |
-| `Esc` | Tutup modal atau sembunyikan jendela ke System Tray |
+| `Alt + Space` | Toggle **Command Palette** from anywhere |
+| `Alt + Q` | Toggle **Floating Drop Shelf** from anywhere |
+| `Ctrl + 1 / 2 / 3 / 4` | Switch tabs (`Projects` / `Clipboard` / `Snippets` / `AI & Auto`) |
+| `↑` / `↓` &amp; `Enter` | Navigate list and trigger primary action (Open VS Code / Copy) |
+| `Ctrl + R` | Rescan workspace projects |
+| `Space` *(in Shelf)* | Quick Preview selected file |
+| `Ctrl + V` *(in Shelf)* | Paste screenshot, image, or image URL into Shelf |
+| `Ctrl + C` *(in Shelf)* | Copy selected files to Windows Clipboard (`CF_HDROP`) |
+| `Esc` | Close active modal or hide window to System Tray |
 
 ---
 
-## Instalasi (Untuk Pengguna Windows)
+## Installation (Windows Users)
 
-1. Unduh atau buka file installer **`Oddinson_0.5.2_x64-setup.exe`** (tersedia di hasil build `src-tauri/target/release/bundle/nsis/`).
-2. Double-click installer lalu ikuti langkah pemasangan hingga selesai.
-3. Jalankan **Oddinson** dari **Start Menu** (tanpa perlu membuka terminal).
-4. *(Opsional)* Buka ikon **⚙ Settings** di pojok kanan atas dan aktifkan **`Jalankan otomatis saat Windows menyala`**.
+1. Download the latest **`Oddinson_<version>_x64-setup.exe`** installer from [GitHub Releases](https://github.com/nurillanwarr/oddinson/releases).
+2. Double-click the installer and follow the setup wizard.
+3. Launch **Oddinson** from the **Start Menu** (no terminal required).
+4. *(Optional)* Open **Settings (⚙)** in the top-right corner and enable **Start with Windows**.
 
 ---
 
-## Menjalankan & Build dari Source Code (Developer)
+## Building from Source (Developers)
 
-### Prasyarat
-- **Windows 10 / 11** (WebView2 sudah bawaan Windows)
-- **Node.js** `>= 20` & **pnpm** `>= 9`
-- **Rust & Cargo** (stable toolchain)
-- **Visual Studio Build Tools / Visual Studio 2022** (komponen *Desktop development with C++* + Windows 10/11 SDK untuk `link.exe` dan `rc.exe`)
+### Prerequisites
+- **Windows 10 / 11** (WebView2 is preinstalled on Windows)
+- **Node.js** `>= 20` and **pnpm** `>= 9`
+- **Rust &amp; Cargo** (stable toolchain)
+- **Visual Studio 2022 / Build Tools** (*Desktop development with C++* + Windows 10/11 SDK for `link.exe` and `rc.exe`)
 
-### Mode Development
+### Run in Development Mode
 ```powershell
-git clone <repo-url>
-cd Oddinson
+git clone https://github.com/nurillanwarr/oddinson.git
+cd oddinson
 pnpm install
 pnpm tauri dev
 ```
 
-### Build Installer Windows (`.exe` & `.msi`)
+### Build Windows Installers (`.exe` &amp; `.msi`)
 ```powershell
 pnpm tauri build
 ```
-Hasil build akan tersimpan di:
-- Installer NSIS: `src-tauri/target/release/bundle/nsis/Oddinson_<version>_x64-setup.exe`
-- Installer MSI: `src-tauri/target/release/bundle/msi/Oddinson_<version>_x64_en-US.msi`
-- Executable standalone: `src-tauri/target/release/oddinson.exe`
+Build outputs are generated in:
+- NSIS Installer: `src-tauri/target/release/bundle/nsis/Oddinson_<version>_x64-setup.exe`
+- MSI Installer: `src-tauri/target/release/bundle/msi/Oddinson_<version>_x64_en-US.msi`
+- Standalone Binary: `src-tauri/target/release/oddinson.exe`
 
 ---
 
-## Dokumentasi Teknis
+## Tech Stack
 
-| No | Dokumen | Isi Utama |
-|----|---------|-----------|
-| 1 | [docs/01-PRD.md](docs/01-PRD.md) | Masalah, visi produk, cakupan Fase 1–3, dan kriteria selesai |
-| 2 | [docs/02-ARCHITECTURE.md](docs/02-ARCHITECTURE.md) | Arsitektur Tauri v2, alur React ↔ Rust IPC, dan penjelasan Rust vs C++ |
-| 3 | [docs/03-TECH-STACK-AND-SETUP.md](docs/03-TECH-STACK-AND-SETUP.md) | Tech stack, prasyarat Windows, cara run & troubleshooting |
-| 4 | [docs/04-DATA-AND-IPC-SPEC.md](docs/04-DATA-AND-IPC-SPEC.md) | Skema penyimpanan lokal & daftar lengkap Tauri IPC Commands |
-| 5 | [docs/05-UI-UX-DESIGN-SYSTEM.md](docs/05-UI-UX-DESIGN-SYSTEM.md) | Design system, token warna, tipografi, & interaksi keyboard-first |
-| 6 | [docs/06-ROADMAP-AND-TASKS.md](docs/06-ROADMAP-AND-TASKS.md) | Status pengembangan Fase 1–3 |
-| 7 | [docs/07-SECURITY.md](docs/07-SECURITY.md) | Laporan audit keamanan & hardening |
+- **Desktop Core**: [Tauri v2](https://v2.tauri.app/) (Rust)
+- **Frontend**: React 19, TypeScript, Vite 6, Tailwind CSS v4, Lucide Icons
+- **Native Capabilities**: `tauri-plugin-global-shortcut`, `arboard`, `image`, `rfd` (Windows 11 `IFileOpenDialog`), `Windows.Media.Ocr`
 
 ---
 
-## Lisensi
+## License
 
-Proyek ini dilisensikan di bawah **[MIT License](LICENSE)** — Copyright © 2027 **Nuril Anwar**.  
-Kamu bebas menggunakan, memodifikasi, dan mendistribusikan proyek ini dengan syarat wajib menyertakan pemberitahuan hak cipta (*copyright notice*) dan teks lisensi MIT atas nama **Nuril Anwar**.
+This project is licensed under the **[MIT License](LICENSE)** — Copyright © 2027 **Nuril Anwar**.  
+You are free to use, modify, and distribute this software provided that the original copyright notice and MIT license text crediting **Nuril Anwar** are included.
