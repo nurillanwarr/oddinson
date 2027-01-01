@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-canvas: #1e1e1e;
+    --bg-surface: #252526;
+    --bg-elevated: #2d3139;
+    --border-subtle: #333842;
+    --text-primary: #eceff4;
+    --text-secondary: #94a0b4;
+    --text-muted: #5f6b80;
+    --accent: #f59e0b;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: transparent;
+    color: var(--text-primary);
+  }
+}
+
+.font-mono-code {
+  font-family: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+}
+
+/* Custom slim scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #272e3d;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3a4459;
+}
+
+@keyframes bubble-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.86);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-bubble-pop {
+  animation: bubble-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
