@@ -24,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { api, events } from "./lib/tauri";
+import { extractDroppedImageUrl } from "./lib/dropUrl";
 import type { PaletteColor, ShelfItem, ShelfPreview } from "./types/oddinson";
 
 function formatBytes(bytes: number): string {
@@ -298,7 +299,30 @@ export function ShelfApp() {
   ]);
 
   return (
-    <div className="relative flex h-screen w-screen flex-col overflow-hidden rounded-2xl border border-[#333842] bg-[#1E1E1E] shadow-2xl">
+    <div
+      className="relative flex h-screen w-screen flex-col overflow-hidden rounded-2xl border border-[#333842] bg-[#1E1E1E] shadow-2xl"
+      onDragOver={(e) => {
+        e.preventDefault();
+        setIsDraggingOver(true);
+      }}
+      onDragLeave={() => setIsDraggingOver(false)}
+      onDrop={async (e) => {
+        e.preventDefault();
+        setIsDraggingOver(false);
+        const url = extractDroppedImageUrl(e.dataTransfer);
+        if (!url) return;
+        setBusyLabel("Mengunduh gambar dari browser...");
+        try {
+          const updated = await api.addShelfImageUrl(url);
+          setItems(updated);
+          showToast("⚡ Gambar web masuk ke Shelf!");
+        } catch (err) {
+          showToast(String(err));
+        } finally {
+          setBusyLabel(null);
+        }
+      }}
+    >
       {/* Draggable Header */}
       <div
         data-tauri-drag-region

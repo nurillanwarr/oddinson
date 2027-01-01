@@ -577,35 +577,6 @@ pub fn paste_to_shelf(
 }
 
 #[tauri::command]
-pub async fn add_shelf_image_url(
-    app: AppHandle,
-    state: State<'_, AppState>,
-    url: String,
-) -> Result<Vec<ShelfItem>, String> {
-    let app_clone = app.clone();
-    let saved_path = tauri::async_runtime::spawn_blocking(move || {
-        download_image_url_to_file(&app_clone, &url)
-    })
-    .await
-    .map_err(|e| format!("Download task failed: {e}"))??;
-
-    let mut data = state.data.lock().map_err(|_| "Data lock poisoned".to_string())?;
-    if !data
-        .shelf_items
-        .iter()
-        .any(|i| i.path.eq_ignore_ascii_case(&saved_path))
-    {
-        if let Some(item) = build_shelf_item(&saved_path) {
-            data.shelf_items.insert(0, item);
-        }
-    }
-    persist_shelf_without_thumbnails(&app, &data)?;
-    let list = data.shelf_items.clone();
-    let _ = app.emit("shelf-updated", &list);
-    Ok(list)
-}
-
-#[tauri::command]
 pub fn remove_shelf_items(
     app: AppHandle,
     state: State<'_, AppState>,
@@ -620,70 +591,12 @@ pub fn remove_shelf_items(
 }
 
 #[tauri::command]
-pub async fn add_shelf_image_url(
-    app: AppHandle,
-    state: State<'_, AppState>,
-    url: String,
-) -> Result<Vec<ShelfItem>, String> {
-    let app_clone = app.clone();
-    let saved_path = tauri::async_runtime::spawn_blocking(move || {
-        download_image_url_to_file(&app_clone, &url)
-    })
-    .await
-    .map_err(|e| format!("Download task failed: {e}"))??;
-
-    let mut data = state.data.lock().map_err(|_| "Data lock poisoned".to_string())?;
-    if !data
-        .shelf_items
-        .iter()
-        .any(|i| i.path.eq_ignore_ascii_case(&saved_path))
-    {
-        if let Some(item) = build_shelf_item(&saved_path) {
-            data.shelf_items.insert(0, item);
-        }
-    }
-    persist_shelf_without_thumbnails(&app, &data)?;
-    let list = data.shelf_items.clone();
-    let _ = app.emit("shelf-updated", &list);
-    Ok(list)
-}
-
-#[tauri::command]
 pub fn clear_shelf(
     app: AppHandle,
     state: State<'_, AppState>,
 ) -> Result<Vec<ShelfItem>, String> {
     let mut data = state.data.lock().map_err(|_| "Data lock poisoned".to_string())?;
     data.shelf_items.clear();
-    persist_shelf_without_thumbnails(&app, &data)?;
-    let list = data.shelf_items.clone();
-    let _ = app.emit("shelf-updated", &list);
-    Ok(list)
-}
-
-#[tauri::command]
-pub async fn add_shelf_image_url(
-    app: AppHandle,
-    state: State<'_, AppState>,
-    url: String,
-) -> Result<Vec<ShelfItem>, String> {
-    let app_clone = app.clone();
-    let saved_path = tauri::async_runtime::spawn_blocking(move || {
-        download_image_url_to_file(&app_clone, &url)
-    })
-    .await
-    .map_err(|e| format!("Download task failed: {e}"))??;
-
-    let mut data = state.data.lock().map_err(|_| "Data lock poisoned".to_string())?;
-    if !data
-        .shelf_items
-        .iter()
-        .any(|i| i.path.eq_ignore_ascii_case(&saved_path))
-    {
-        if let Some(item) = build_shelf_item(&saved_path) {
-            data.shelf_items.insert(0, item);
-        }
-    }
     persist_shelf_without_thumbnails(&app, &data)?;
     let list = data.shelf_items.clone();
     let _ = app.emit("shelf-updated", &list);

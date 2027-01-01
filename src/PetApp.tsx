@@ -6,16 +6,24 @@ import {
   PhysicalPosition,
 } from "@tauri-apps/api/window";
 import { api, events } from "./lib/tauri";
+import { extractDroppedImageUrl } from "./lib/dropUrl";
 
 type PetMood =
   | "walk"
   | "idle"
   | "spin"
+  | "thunder"
   | "lifted"
   | "falling"
   | "land"
   | "charge"
   | "caught";
+
+const THUNDER_LINES = [
+  "FEEL THE THUNDER! ⚡",
+  "BY ODIN'S BEARD! ⚡",
+  "LIGHTNING STRIKE! ⚡",
+];
 
 const LIFT_LINES = [
   "Whoa! Put me down! ⚡",
@@ -52,6 +60,7 @@ function PixelThorSvg({
   const isElectrified =
     mood === "charge" ||
     mood === "caught" ||
+    mood === "thunder" ||
     mood === "land" ||
     mood === "falling";
   const isWalking = mood === "walk";
@@ -102,9 +111,70 @@ function PixelThorSvg({
         </g>
       )}
 
-      {/* Overhead Lightning (Charge / Caught / Falling) */}
-      {(mood === "charge" || mood === "caught" || mood === "falling") && (
+      {/* Overhead Lightning (Charge / Caught / Falling / Thunder Strike!) */}
+      {(mood === "charge" ||
+        mood === "caught" ||
+        mood === "falling" ||
+        mood === "thunder") && (
         <g>
+          {/* Main sky-to-Mjolnir lightning bolt (animated across 4 frames) */}
+          {(mood === "thunder" || mood === "caught") && (
+            <g>
+              <rect
+                x={frame % 2 === 0 ? "17" : "18"}
+                y="0"
+                width="2"
+                height="2"
+                fill="#F8FAFC"
+              />
+              <rect
+                x={frame % 2 === 0 ? "16" : "17"}
+                y="2"
+                width="2"
+                height="2"
+                fill="#38BDF8"
+              />
+              <rect
+                x="18"
+                y="0"
+                width="1"
+                height="3"
+                fill="#FACC15"
+              />
+              {/* Crackling aura arcs around Thor */}
+              <rect
+                x={frame % 2 === 0 ? "1" : "2"}
+                y={frame % 2 === 0 ? "9" : "11"}
+                width="2"
+                height="2"
+                fill="#38BDF8"
+              />
+              <rect
+                x={frame % 2 === 0 ? "3" : "2"}
+                y={frame % 2 === 0 ? "11" : "13"}
+                width="2"
+                height="2"
+                fill="#FACC15"
+              />
+              <rect
+                x={frame % 2 === 0 ? "23" : "22"}
+                y={frame % 2 === 0 ? "10" : "12"}
+                width="2"
+                height="2"
+                fill="#38BDF8"
+              />
+              <rect
+                x={frame % 2 === 0 ? "21" : "23"}
+                y={frame % 2 === 0 ? "12" : "14"}
+                width="2"
+                height="2"
+                fill="#F8FAFC"
+              />
+              {/* Ground electric sparks */}
+              <rect x="4" y="23" width="2" height="1" fill="#38BDF8" />
+              <rect x="20" y="23" width="2" height="1" fill="#FACC15" />
+            </g>
+          )}
           <rect x="2" y="3" width="2" height="2" fill="#38BDF8" />
           <rect x="4" y="5" width="2" height="2" fill="#7DD3FC" />
           <rect x="3" y="7" width="2" height="2" fill="#38BDF8" />
@@ -176,7 +246,10 @@ function PixelThorSvg({
         <rect x="11" y="16" width="1" height="1" fill="#FACC15" />
 
         {/* Arm & Mjölnir States */}
-        {mood === "charge" || mood === "caught" || mood === "falling" ? (
+        {mood === "charge" ||
+        mood === "caught" ||
+        mood === "falling" ||
+        mood === "thunder" ? (
           <g>
             <rect x="15" y="9" width="2" height="4" fill="#334155" />
             <rect x="16" y="6" width="1" height="4" fill="#92400E" />
@@ -523,16 +596,21 @@ export function PetApp() {
         return;
       }
 
-      // Occasionally pause to idle or spin Mjölnir
+      // Occasionally pause to unleash thunder, spin Mjölnir, or idle
       const roll = Math.random();
-      if (roll < 0.015) {
+      if (roll < 0.008) {
+        idleTicks = 20;
+        setMood("thunder");
+        showBubble(pickRandom(THUNDER_LINES), 2200);
+        return;
+      } else if (roll < 0.020) {
         idleTicks = 22;
         setMood("spin");
         if (Math.random() < 0.35) {
           showBubble(pickRandom(IDLE_LINES), 2400);
         }
         return;
-      } else if (roll < 0.025) {
+      } else if (roll < 0.028) {
         idleTicks = 16;
         setMood("idle");
         return;
@@ -667,6 +745,46 @@ export function PetApp() {
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        setMood("thunder");
+        showBubble(pickRandom(THUNDER_LINES), 2200);
+        window.setTimeout(() => {
+          if (moodRef.current === "thunder") setMood("walk");
+        }, 1600);
+      }}
+      onDragOver={(e) => {
+        e.preventDefault();
+        isFileDraggingRef.current = true;
+        setMood("charge");
+        showBubble("⚡ DROP IT!", 5000);
+      }}
+      onDragLeave={() => {
+        isFileDraggingRef.current = false;
+        setMood("walk");
+        setBubble(null);
+      }}
+      onDrop={async (e) => {
+        e.preventDefault();
+        isFileDraggingRef.current = false;
+        const url = extractDroppedImageUrl(e.dataTransfer);
+        if (!url) {
+          setMood("walk");
+          return;
+        }
+        setMood("thunder");
+        showBubble("⚡ CATCHING...", 4000);
+        try {
+          const updated = await api.addShelfImageUrl(url);
+          setShelfCount(updated.length);
+          setMood("caught");
+          showBubble("⚡ CAUGHT WEB IMG!", 2400);
+          window.setTimeout(() => setMood("walk"), 1400);
+        } catch {
+          setMood("walk");
+          showBubble("⚡ Failed to fetch", 2000);
+        }
+      }}
       onContextMenu={(e) => {
         e.preventDefault();
         api.toggleMainWindow();
