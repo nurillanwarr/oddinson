@@ -137,3 +137,11 @@ export interface TimerStatusPayload {
   label: string;
   finished: boolean;
 }
+
+export type ThorSkin = "classic" | "stormbreaker" | "awakened";
+
+export interface PetPrefs {
+  paused: boolean;
+  skin: ThorSkin | string;
+  low_animation: boolean;
+}

@@ -7,6 +7,7 @@ import {
 } from "@tauri-apps/api/window";
 import { api, events } from "./lib/tauri";
 import { extractDroppedImageUrl } from "./lib/dropUrl";
+import type { PetPrefs, ThorSkin } from "./types/oddinson";
 
 type PetMood =
   | "walk"
@@ -21,14 +22,14 @@ type PetMood =
 
 const THUNDER_LINES = [
   "FEEL THE THUNDER! ⚡",
-  "BY ODIN'S BEARD! ⚡",
+  "BRING ME THANOS! ⚡",
   "LIGHTNING STRIKE! ⚡",
 ];
 
 const LIFT_LINES = [
   "Whoa! Put me down! ⚡",
   "Watch the cape! ⚡",
-  "Mjölnir stays with me! ⚡",
+  "Stormbreaker's ready! ⚡",
 ];
 
 const LAND_LINES = [
@@ -52,25 +53,39 @@ function PixelThorSvg({
   mood,
   frame,
   facingLeft,
+  skin,
 }: {
   mood: PetMood;
   frame: number;
   facingLeft: boolean;
+  skin: ThorSkin | string;
 }) {
+  const isInfinityWar = skin === "stormbreaker";
+  const isAwakened = skin === "awakened";
+  const usesStormbreaker = isInfinityWar || isAwakened;
+
   const isElectrified =
+    isAwakened ||
     mood === "charge" ||
     mood === "caught" ||
     mood === "thunder" ||
     mood === "land" ||
     mood === "falling";
+
   const isWalking = mood === "walk";
-  const walkBob = isWalking && (frame === 1 || frame === 3) ? -1 : 0;
+  const hoverOffset = isAwakened
+    ? frame % 2 === 0
+      ? -2
+      : -3
+    : isWalking && (frame === 1 || frame === 3)
+    ? -1
+    : 0;
   const crouchY = mood === "land" ? 2 : 0;
-  const bodyY = walkBob + crouchY;
+  const bodyY = hoverOffset + crouchY;
 
   const capeShift =
-    mood === "falling"
-      ? -3
+    mood === "falling" || isAwakened
+      ? -2
       : isWalking
       ? frame % 2 === 0
         ? -1
@@ -78,6 +93,9 @@ function PixelThorSvg({
       : mood === "lifted"
       ? 1
       : 0;
+
+  const armorBase = isInfinityWar || isAwakened ? "#181A20" : "#252526";
+  const discColor = isElectrified ? "#38BDF8" : "#CBD5E1";
 
   return (
     <svg
@@ -92,32 +110,50 @@ function PixelThorSvg({
           : "drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55))",
       }}
     >
+      {/* Awakened Hover Shadow / Electric Ring below feet */}
+      {isAwakened && (
+        <g>
+          <rect x="8" y="23" width="10" height="1" fill="#38BDF8" opacity="0.7" />
+          <rect
+            x={frame % 2 === 0 ? "6" : "7"}
+            y="22"
+            width="2"
+            height="1"
+            fill="#FACC15"
+          />
+          <rect
+            x={frame % 2 === 0 ? "18" : "17"}
+            y="22"
+            width="2"
+            height="1"
+            fill="#38BDF8"
+          />
+        </g>
+      )}
+
       {/* Hero Landing Shockwave & Twin Lightning */}
       {mood === "land" && (
         <g>
-          {/* Ground shockwave */}
           <rect x="2" y="22" width="4" height="1" fill="#38BDF8" />
           <rect x="20" y="22" width="4" height="1" fill="#38BDF8" />
           <rect x="5" y="21" width="3" height="1" fill="#FACC15" />
           <rect x="18" y="21" width="3" height="1" fill="#FACC15" />
-          {/* Left bolt */}
           <rect x="3" y="13" width="2" height="2" fill="#38BDF8" />
           <rect x="5" y="15" width="2" height="2" fill="#7DD3FC" />
           <rect x="4" y="17" width="2" height="2" fill="#FACC15" />
-          {/* Right bolt */}
           <rect x="21" y="12" width="2" height="2" fill="#FACC15" />
           <rect x="19" y="14" width="2" height="2" fill="#38BDF8" />
           <rect x="20" y="16" width="2" height="2" fill="#7DD3FC" />
         </g>
       )}
 
-      {/* Overhead Lightning (Charge / Caught / Falling / Thunder Strike!) */}
+      {/* Overhead / Aura Lightning (Charge / Caught / Falling / Thunder / Awakened) */}
       {(mood === "charge" ||
         mood === "caught" ||
         mood === "falling" ||
-        mood === "thunder") && (
+        mood === "thunder" ||
+        isAwakened) && (
         <g>
-          {/* Main sky-to-Mjolnir lightning bolt (animated across 4 frames) */}
           {(mood === "thunder" || mood === "caught") && (
             <g>
               <rect
@@ -134,14 +170,7 @@ function PixelThorSvg({
                 height="2"
                 fill="#38BDF8"
               />
-              <rect
-                x="18"
-                y="0"
-                width="1"
-                height="3"
-                fill="#FACC15"
-              />
-              {/* Crackling aura arcs around Thor */}
+              <rect x="18" y="0" width="1" height="3" fill="#FACC15" />
               <rect
                 x={frame % 2 === 0 ? "1" : "2"}
                 y={frame % 2 === 0 ? "9" : "11"}
@@ -150,43 +179,30 @@ function PixelThorSvg({
                 fill="#38BDF8"
               />
               <rect
-                x={frame % 2 === 0 ? "3" : "2"}
-                y={frame % 2 === 0 ? "11" : "13"}
-                width="2"
-                height="2"
-                fill="#FACC15"
-              />
-              <rect
                 x={frame % 2 === 0 ? "23" : "22"}
                 y={frame % 2 === 0 ? "10" : "12"}
                 width="2"
                 height="2"
-                fill="#38BDF8"
-              />
-              <rect
-                x={frame % 2 === 0 ? "21" : "23"}
-                y={frame % 2 === 0 ? "12" : "14"}
-                width="2"
-                height="2"
                 fill="#F8FAFC"
               />
-              {/* Ground electric sparks */}
-              <rect x="4" y="23" width="2" height="1" fill="#38BDF8" />
-              <rect x="20" y="23" width="2" height="1" fill="#FACC15" />
             </g>
           )}
           <rect x="2" y="3" width="2" height="2" fill="#38BDF8" />
           <rect x="4" y="5" width="2" height="2" fill="#7DD3FC" />
-          <rect x="3" y="7" width="2" height="2" fill="#38BDF8" />
-          <rect x="22" y="2" width="2" height="2" fill="#FACC15" />
-          <rect x="20" y="4" width="2" height="2" fill="#FEF08A" />
-          <rect x="21" y="6" width="2" height="2" fill="#FACC15" />
+          <rect
+            x="22"
+            y={frame % 2 === 0 ? "2" : "3"}
+            width="2"
+            height="2"
+            fill="#FACC15"
+          />
+          <rect x="20" y="4" width="2" height="2" fill="#38BDF8" />
         </g>
       )}
 
       {/* Main Character Group */}
       <g transform={`translate(1, ${1 + bodyY})`}>
-        {/* Crimson Cape (flutters while walking/falling) */}
+        {/* Crimson Cape */}
         {mood === "falling" ? (
           <g>
             <rect x="4" y="5" width="3" height="7" fill="#B91C1C" />
@@ -205,17 +221,31 @@ function PixelThorSvg({
           </g>
         )}
 
-        {/* Winged Silver Helmet */}
-        <rect x="6" y="4" width="2" height="3" fill="#E2E8F0" />
-        <rect x="5" y="3" width="1" height="2" fill="#F8FAFC" />
-        <rect x="15" y="4" width="2" height="3" fill="#E2E8F0" />
-        <rect x="17" y="3" width="1" height="2" fill="#F8FAFC" />
-        <rect x="8" y="4" width="7" height="3" fill="#94A3B8" />
-        <rect x="9" y="3" width="5" height="1" fill="#CBD5E1" />
+        {/* Head: Classic Winged Helmet vs Infinity War Short Hair */}
+        {usesStormbreaker ? (
+          <g>
+            {/* Short golden-brown hair (Infinity War / Awakened) */}
+            <rect x="8" y="4" width="7" height="3" fill="#CA8A04" />
+            <rect x="9" y="3" width="5" height="1" fill="#EAB308" />
+            <rect x="8" y="6" width="1" height="2" fill="#A16207" />
+            <rect x="14" y="6" width="1" height="2" fill="#A16207" />
+          </g>
+        ) : (
+          <g>
+            {/* Classic Winged Silver Helmet */}
+            <rect x="6" y="4" width="2" height="3" fill="#E2E8F0" />
+            <rect x="5" y="3" width="1" height="2" fill="#F8FAFC" />
+            <rect x="15" y="4" width="2" height="3" fill="#E2E8F0" />
+            <rect x="17" y="3" width="1" height="2" fill="#F8FAFC" />
+            <rect x="8" y="4" width="7" height="3" fill="#94A3B8" />
+            <rect x="9" y="3" width="5" height="1" fill="#CBD5E1" />
+            {/* Long blonde side hair */}
+            <rect x="7" y="7" width="2" height="4" fill="#FACC15" />
+            <rect x="14" y="7" width="2" height="3" fill="#EAB308" />
+          </g>
+        )}
 
-        {/* Blonde Hair & Face */}
-        <rect x="7" y="7" width="2" height="4" fill="#FACC15" />
-        <rect x="14" y="7" width="2" height="3" fill="#EAB308" />
+        {/* Face */}
         <rect x="9" y="7" width="5" height="4" fill="#FDBA74" />
         {/* Eyes */}
         <rect
@@ -223,33 +253,82 @@ function PixelThorSvg({
           y="8"
           width="1"
           height={mood === "lifted" ? 2 : 1}
-          fill={isElectrified ? "#38BDF8" : "#0F172A"}
+          fill={isAwakened ? "#F8FAFC" : isElectrified ? "#38BDF8" : "#0F172A"}
         />
         <rect
           x="13"
           y="8"
           width="1"
           height={mood === "lifted" ? 2 : 1}
-          fill={isElectrified ? "#38BDF8" : "#0F172A"}
+          fill={isAwakened ? "#F8FAFC" : isElectrified ? "#38BDF8" : "#0F172A"}
         />
-        {/* Short blonde beard */}
-        <rect x="9" y="10" width="5" height="1" fill="#EAB308" />
+        {/* Beard (fuller in Infinity War) */}
+        <rect
+          x="9"
+          y="10"
+          width="5"
+          height="1"
+          fill={usesStormbreaker ? "#A16207" : "#EAB308"}
+        />
 
-        {/* VS Code Slate Armor + Silver Discs */}
-        <rect x="8" y="11" width="7" height="6" fill="#252526" />
-        <rect x="9" y="12" width="1" height="1" fill="#CBD5E1" />
-        <rect x="13" y="12" width="1" height="1" fill="#CBD5E1" />
-        <rect x="9" y="14" width="1" height="1" fill="#94A3B8" />
-        <rect x="13" y="14" width="1" height="1" fill="#94A3B8" />
-        {/* Lightning Belt */}
+        {/* Armor + 6 Discs */}
+        <rect x="8" y="11" width="7" height="6" fill={armorBase} />
+        <rect x="9" y="12" width="1" height="1" fill={discColor} />
+        <rect x="13" y="12" width="1" height="1" fill={discColor} />
+        <rect x="9" y="14" width="1" height="1" fill={discColor} />
+        <rect x="13" y="14" width="1" height="1" fill={discColor} />
+        {/* Belt */}
         <rect x="8" y="16" width="7" height="1" fill="#38BDF8" />
         <rect x="11" y="16" width="1" height="1" fill="#FACC15" />
 
-        {/* Arm & Mjölnir States */}
-        {mood === "charge" ||
-        mood === "caught" ||
-        mood === "falling" ||
-        mood === "thunder" ? (
+        {/* Weapon: Stormbreaker Axe OR Classic Mjölnir */}
+        {usesStormbreaker ? (
+          mood === "charge" ||
+          mood === "caught" ||
+          mood === "falling" ||
+          mood === "thunder" ? (
+            <g>
+              {/* Raised Stormbreaker */}
+              <rect x="15" y="9" width="2" height="4" fill="#334155" />
+              {/* Groot wooden handle */}
+              <rect x="16" y="4" width="1" height="8" fill="#92400E" />
+              {/* Axe blade + hammer back */}
+              <rect x="14" y="2" width="3" height="3" fill="#94A3B8" />
+              <rect x="17" y="1" width="4" height="5" fill="#CBD5E1" />
+              <rect x="20" y="1" width="1" height="5" fill="#38BDF8" />
+            </g>
+          ) : mood === "land" ? (
+            <g>
+              <rect x="15" y="13" width="2" height="4" fill="#334155" />
+              <rect x="16" y="14" width="1" height="6" fill="#92400E" />
+              <rect x="14" y="18" width="6" height="3" fill="#CBD5E1" />
+              <rect x="19" y="18" width="1" height="3" fill="#38BDF8" />
+            </g>
+          ) : (
+            <g
+              transform={
+                isWalking
+                  ? `translate(${frame === 0 ? 1 : frame === 2 ? -1 : 0}, 0)`
+                  : undefined
+              }
+            >
+              {/* Stormbreaker carried in hand */}
+              <rect x="15" y="12" width="2" height="4" fill="#334155" />
+              {/* Long Groot handle */}
+              <rect x="17" y="9" width="1" height="10" fill="#92400E" />
+              {/* Uru Axe Head + Glowing Edge */}
+              <rect x="15" y="8" width="2" height="3" fill="#94A3B8" />
+              <rect x="18" y="7" width="4" height="5" fill="#CBD5E1" />
+              <rect x="21" y="7" width="1" height="5" fill="#38BDF8" />
+              {(isAwakened || (isWalking && frame === 3)) && (
+                <rect x="22" y="9" width="1" height="2" fill="#FACC15" />
+              )}
+            </g>
+          )
+        ) : mood === "charge" ||
+          mood === "caught" ||
+          mood === "falling" ||
+          mood === "thunder" ? (
           <g>
             <rect x="15" y="9" width="2" height="4" fill="#334155" />
             <rect x="16" y="6" width="1" height="4" fill="#92400E" />
@@ -259,7 +338,6 @@ function PixelThorSvg({
           </g>
         ) : mood === "land" ? (
           <g>
-            {/* Hammer slammed to ground */}
             <rect x="15" y="13" width="2" height="4" fill="#334155" />
             <rect x="16" y="16" width="1" height="3" fill="#92400E" />
             <rect x="14" y="18" width="6" height="3" fill="#94A3B8" />
@@ -268,7 +346,6 @@ function PixelThorSvg({
           </g>
         ) : mood === "spin" ? (
           <g>
-            {/* Spinning Mjölnir blur ring */}
             <rect x="15" y="12" width="2" height="3" fill="#334155" />
             <rect
               x="17"
@@ -300,16 +377,21 @@ function PixelThorSvg({
             <rect x="18" y="12" width="4" height="5" fill="#94A3B8" />
             <rect x="19" y="12" width="2" height="1" fill="#E2E8F0" />
             <rect x="19" y="14" width="2" height="1" fill="#38BDF8" />
-            {/* Occasional walk spark */}
             {isWalking && frame === 3 && (
               <rect x="22" y="13" width="1" height="1" fill="#FACC15" />
             )}
           </g>
         )}
 
-        {/* Legs / Boots */}
-        {mood === "lifted" ? (
-          /* Dangling kicking legs */
+        {/* Legs / Boots (hover-tucked in Awakened flying mode) */}
+        {isAwakened ? (
+          <g>
+            <rect x="8" y="17" width="2" height="3" fill="#1E293B" />
+            <rect x="12" y="17" width="2" height="4" fill="#1E293B" />
+            <rect x="8" y="19" width="2" height="1" fill="#38BDF8" />
+            <rect x="12" y="20" width="2" height="1" fill="#38BDF8" />
+          </g>
+        ) : mood === "lifted" ? (
           frame % 2 === 0 ? (
             <g>
               <rect x="8" y="17" width="2" height="4" fill="#1E293B" />
@@ -326,7 +408,6 @@ function PixelThorSvg({
             </g>
           )
         ) : mood === "land" ? (
-          /* Wide hero-landing stance */
           <g>
             <rect x="7" y="17" width="2" height="3" fill="#1E293B" />
             <rect x="6" y="19" width="3" height="1" fill="#475569" />
@@ -368,14 +449,20 @@ export function PetApp() {
   const [bubble, setBubble] = useState<string | null>(null);
   const [bubbleKey, setBubbleKey] = useState(0);
   const [timerBadge, setTimerBadge] = useState<string | null>(null);
+  const [prefs, setPrefs] = useState<PetPrefs>({
+    paused: false,
+    skin: "classic",
+    low_animation: false,
+  });
 
   const moodRef = useRef<PetMood>("walk");
   moodRef.current = mood;
+  const prefsRef = useRef<PetPrefs>(prefs);
+  prefsRef.current = prefs;
 
   const isHoveredRef = useRef(false);
   const isFileDraggingRef = useRef(false);
 
-  // Screen & physics coordinates (physical pixels)
   const boundsRef = useRef({
     scale: 1,
     minX: 12,
@@ -386,7 +473,6 @@ export function PetApp() {
     dir: -1,
   });
 
-  // Pointer drag-to-lift state
   const dragRef = useRef({
     active: false,
     moved: false,
@@ -408,7 +494,6 @@ export function PetApp() {
     }, duration);
   }, []);
 
-  // Trigger gravity fall back to taskbar with Hero Landing
   const startGravityDrop = useCallback(() => {
     setMood("falling");
     let vy = 2 * boundsRef.current.scale;
@@ -433,7 +518,7 @@ export function PetApp() {
         showBubble(pickRandom(LAND_LINES), 2000);
         window.setTimeout(() => {
           if (moodRef.current === "land") {
-            setMood("walk");
+            setMood(prefsRef.current.paused ? "idle" : "walk");
           }
         }, 720);
         return;
@@ -449,11 +534,17 @@ export function PetApp() {
     }, 28);
   }, [showBubble]);
 
-  // Listen to Shelf updates, file drops, dev servers, and folder watcher
   useEffect(() => {
     api
       .getShelfItems()
       .then((items) => setShelfCount(items.length))
+      .catch(() => {});
+    api
+      .getPetPrefs()
+      .then((p) => {
+        setPrefs(p);
+        if (p.paused) setMood("idle");
+      })
       .catch(() => {});
 
     showBubble("Oddinson ready! ⚡", 2800);
@@ -465,18 +556,21 @@ export function PetApp() {
       .then((u) => unlisteners.push(u));
 
     events
+      .onPetPrefsUpdated((p) => {
+        setPrefs(p);
+        setMood(p.paused ? "idle" : "walk");
+      })
+      .then((u) => unlisteners.push(u));
+
+    events
       .onServerStatus(({ running }) => {
-        if (running) {
-          showBubble("Server's up! ⚡", 2400);
-        }
+        if (running) showBubble("Server's up! ⚡", 2400);
       })
       .then((u) => unlisteners.push(u));
 
     events
       .onWatcherActivity((items) => {
-        if (items.length > 0) {
-          showBubble("New file caught! ⚡", 2400);
-        }
+        if (items.length > 0) showBubble("New file caught! ⚡", 2400);
       })
       .then((u) => unlisteners.push(u));
 
@@ -487,7 +581,9 @@ export function PetApp() {
           setMood("thunder");
           showBubble("Focus done! ⚡", 3200);
           window.setTimeout(() => {
-            if (moodRef.current === "thunder") setMood("walk");
+            if (moodRef.current === "thunder") {
+              setMood(prefsRef.current.paused ? "idle" : "walk");
+            }
           }, 1800);
         } else if (status.running) {
           setTimerBadge(status.display);
@@ -505,7 +601,7 @@ export function PetApp() {
           showBubble("⚡ DROP IT!", 5000);
         } else if (event.payload.type === "leave") {
           isFileDraggingRef.current = false;
-          setMood("walk");
+          setMood(prefsRef.current.paused ? "idle" : "walk");
           setBubble(null);
         } else if (event.payload.type === "drop") {
           isFileDraggingRef.current = false;
@@ -516,9 +612,11 @@ export function PetApp() {
               setShelfCount(updated.length);
               setMood("caught");
               showBubble(`⚡ CAUGHT +${paths.length}!`, 2400);
-              window.setTimeout(() => setMood("walk"), 1200);
+              window.setTimeout(() => {
+                setMood(prefsRef.current.paused ? "idle" : "walk");
+              }, 1200);
             } catch {
-              setMood("walk");
+              setMood(prefsRef.current.paused ? "idle" : "walk");
             }
           }
         }
@@ -547,7 +645,10 @@ export function PetApp() {
         const screenW = mon.size.width;
         const screenH = mon.size.height;
 
-        const maxX = Math.max(originX, originX + screenW - petPx - Math.round(12 * scale));
+        const maxX = Math.max(
+          originX,
+          originX + screenW - petPx - Math.round(12 * scale)
+        );
         const minX = originX + Math.round(12 * scale);
         const floorY = Math.max(originY, originY + screenH - petPx - taskbarPx);
         const startX = maxX - Math.round(40 * scale);
@@ -568,22 +669,25 @@ export function PetApp() {
 
     initPosition();
 
-    // 4-frame animation ticker
-    const frameTimer = window.setInterval(() => {
-      setFrame((f) => (f + 1) % 4);
-    }, 155);
+    const frameTimer = window.setInterval(
+      () => {
+        if (!prefsRef.current.low_animation || moodRef.current === "walk") {
+          setFrame((f) => (f + 1) % 4);
+        }
+      },
+      prefs.low_animation ? 340 : 155
+    );
 
-    // Keep Thor Pet always on top
     const keepTopTimer = window.setInterval(() => {
       if (!cancelled) {
         getCurrentWindow().setAlwaysOnTop(true).catch(() => {});
       }
     }, 8000);
 
-    // Walking patrol loop (edge-to-edge)
     const moveTimer = window.setInterval(async () => {
       if (
         cancelled ||
+        prefsRef.current.paused ||
         isHoveredRef.current ||
         isFileDraggingRef.current ||
         dragRef.current.active
@@ -614,28 +718,30 @@ export function PetApp() {
         return;
       }
 
-      // Occasionally pause to unleash thunder, spin Mjölnir, or idle
-      const roll = Math.random();
-      if (roll < 0.008) {
-        idleTicks = 20;
-        setMood("thunder");
-        showBubble(pickRandom(THUNDER_LINES), 2200);
-        return;
-      } else if (roll < 0.020) {
-        idleTicks = 22;
-        setMood("spin");
-        if (Math.random() < 0.35) {
-          showBubble(pickRandom(IDLE_LINES), 2400);
+      if (!prefsRef.current.low_animation) {
+        const roll = Math.random();
+        if (roll < 0.008) {
+          idleTicks = 20;
+          setMood("thunder");
+          showBubble(pickRandom(THUNDER_LINES), 2200);
+          return;
+        } else if (roll < 0.02) {
+          idleTicks = 22;
+          setMood("spin");
+          if (Math.random() < 0.35) {
+            showBubble(pickRandom(IDLE_LINES), 2400);
+          }
+          return;
+        } else if (roll < 0.028) {
+          idleTicks = 16;
+          setMood("idle");
+          return;
         }
-        return;
-      } else if (roll < 0.028) {
-        idleTicks = 16;
-        setMood("idle");
-        return;
       }
 
       const b = boundsRef.current;
-      b.x += b.dir * Math.round(5 * b.scale);
+      const step = prefsRef.current.low_animation ? 3 : 5;
+      b.x += b.dir * Math.round(step * b.scale);
       if (b.x <= b.minX) {
         b.x = b.minX;
         b.dir = 1;
@@ -643,7 +749,6 @@ export function PetApp() {
         b.x = b.maxX;
         b.dir = -1;
       }
-      // Always keep sprite facing in sync with actual walking direction
       setFacingLeft(b.dir < 0);
 
       try {
@@ -651,9 +756,9 @@ export function PetApp() {
           new PhysicalPosition(Math.round(b.x), Math.round(b.y))
         );
       } catch {
-        // Ignore transient move errors
+        // ignore
       }
-    }, 65);
+    }, prefs.low_animation ? 110 : 65);
 
     return () => {
       cancelled = true;
@@ -661,7 +766,7 @@ export function PetApp() {
       window.clearInterval(keepTopTimer);
       window.clearInterval(moveTimer);
     };
-  }, [showBubble]);
+  }, [showBubble, prefs.low_animation]);
 
   const handlePointerDown = async (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -672,7 +777,7 @@ export function PetApp() {
       boundsRef.current.x = pos.x;
       boundsRef.current.y = pos.y;
     } catch {
-      // use cached coords
+      // ignore
     }
 
     dragRef.current = {
@@ -705,8 +810,13 @@ export function PetApp() {
       const nextY = d.startWinY + dyCss * scale;
       boundsRef.current.x = nextX;
       boundsRef.current.y = nextY;
-      if (dxCss < -2) setFacingLeft(true);
-      else if (dxCss > 2) setFacingLeft(false);
+      if (dxCss < -2) {
+        setFacingLeft(true);
+        boundsRef.current.dir = -1;
+      } else if (dxCss > 2) {
+        setFacingLeft(false);
+        boundsRef.current.dir = 1;
+      }
 
       try {
         await getCurrentWindow().setPosition(
@@ -730,10 +840,8 @@ export function PetApp() {
     d.moved = false;
 
     if (!wasDrag) {
-      // Short click -> open/close Floating Drop Shelf
-      api.toggleShelfWindow();
+      api.openShelfAbovePet();
     } else {
-      // Released after lifting -> clamp X inside screen & drop with gravity + Hero Landing
       const b = boundsRef.current;
       b.x = Math.max(b.minX, Math.min(b.maxX, b.x));
       if (b.y < b.floorY - 8) {
@@ -743,7 +851,9 @@ export function PetApp() {
         setMood("land");
         showBubble(pickRandom(LAND_LINES), 1800);
         window.setTimeout(() => {
-          if (moodRef.current === "land") setMood("walk");
+          if (moodRef.current === "land") {
+            setMood(prefsRef.current.paused ? "idle" : "walk");
+          }
         }, 650);
       }
     }
@@ -758,7 +868,9 @@ export function PetApp() {
       }}
       onMouseLeave={() => {
         isHoveredRef.current = false;
-        if (moodRef.current === "idle") setMood("walk");
+        if (moodRef.current === "idle" && !prefsRef.current.paused) {
+          setMood("walk");
+        }
       }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -768,7 +880,9 @@ export function PetApp() {
         setMood("thunder");
         showBubble(pickRandom(THUNDER_LINES), 2200);
         window.setTimeout(() => {
-          if (moodRef.current === "thunder") setMood("walk");
+          if (moodRef.current === "thunder") {
+            setMood(prefsRef.current.paused ? "idle" : "walk");
+          }
         }, 1600);
       }}
       onDragOver={(e) => {
@@ -779,7 +893,7 @@ export function PetApp() {
       }}
       onDragLeave={() => {
         isFileDraggingRef.current = false;
-        setMood("walk");
+        setMood(prefsRef.current.paused ? "idle" : "walk");
         setBubble(null);
       }}
       onDrop={async (e) => {
@@ -787,7 +901,7 @@ export function PetApp() {
         isFileDraggingRef.current = false;
         const url = extractDroppedImageUrl(e.dataTransfer);
         if (!url) {
-          setMood("walk");
+          setMood(prefsRef.current.paused ? "idle" : "walk");
           return;
         }
         setMood("thunder");
@@ -797,33 +911,33 @@ export function PetApp() {
           setShelfCount(updated.length);
           setMood("caught");
           showBubble("⚡ CAUGHT WEB IMG!", 2400);
-          window.setTimeout(() => setMood("walk"), 1400);
+          window.setTimeout(() => {
+            setMood(prefsRef.current.paused ? "idle" : "walk");
+          }, 1400);
         } catch {
-          setMood("walk");
+          setMood(prefsRef.current.paused ? "idle" : "walk");
           showBubble("⚡ Failed to fetch", 2000);
         }
       }}
       onContextMenu={(e) => {
         e.preventDefault();
-        api.toggleMainWindow();
+        api.openPetMenu();
       }}
-      title="Klik: Drop Shelf (Alt+Q) · Tahan & geser: Angkat Thor · Klik kanan: Command Palette (Alt+Space)"
+      title="Left-click: Drop Shelf · Right-click: Thor Menu · Drag: Lift Thor · Double-click: Thunder ⚡"
     >
-      {/* Animated Pixel Speech Bubble OR Live Focus Timer Pill */}
       {bubble ? (
         <div
           key={bubbleKey}
-          className="animate-bubble-pop mb-0.5 max-w-[116px] truncate rounded-md border border-sky-400/70 bg-[#1E1E1E]/95 px-2 py-0.5 text-center font-mono-code text-[9px] font-bold tracking-tight text-yellow-300 shadow-lg"
+          className="animate-bubble-pop mb-0.5 max-w-[116px] truncate rounded-md border border-sky-400/70 bg-[#1B1D22]/95 px-2 py-0.5 text-center font-mono-code text-[9px] font-bold tracking-tight text-yellow-300 shadow-lg"
         >
           {bubble}
         </div>
       ) : timerBadge ? (
-        <div className="mb-0.5 rounded-full border border-sky-400/60 bg-[#1E1E1E]/95 px-2 py-0.5 font-mono-code text-[10px] font-bold text-sky-300 shadow-lg">
+        <div className="mb-0.5 rounded-full border border-sky-400/60 bg-[#1B1D22]/95 px-2 py-0.5 font-mono-code text-[10px] font-bold text-sky-300 shadow-lg">
           ⚡ {timerBadge}
         </div>
       ) : null}
 
-      {/* Pixel Thor + Mjölnir */}
       <div
         className={`relative transition-transform ${
           mood === "lifted"
@@ -831,11 +945,15 @@ export function PetApp() {
             : "cursor-grab hover:scale-105"
         }`}
       >
-        <PixelThorSvg mood={mood} frame={frame} facingLeft={facingLeft} />
+        <PixelThorSvg
+          mood={mood}
+          frame={frame}
+          facingLeft={facingLeft}
+          skin={prefs.skin}
+        />
 
-        {/* Shelf item count badge */}
         {shelfCount > 0 && (
-          <span className="absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full border border-[#1E1E1E] bg-sky-400 px-1 font-mono-code text-[10px] font-bold text-[#181A1F] shadow">
+          <span className="absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full border border-[#1B1D22] bg-sky-400 px-1 font-mono-code text-[10px] font-bold text-[#181A1F] shadow">
             {shelfCount}
           </span>
         )}

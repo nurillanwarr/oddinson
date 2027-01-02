@@ -9,6 +9,7 @@ import type {
   NoteItem,
   PackedContextResult,
   PaletteColor,
+  PetPrefs,
   ProjectFileEntry,
   ProjectInfo,
   ServerLogPayload,
@@ -134,6 +135,16 @@ export const api = {
     invoke<void>("close_sticky_note", { noteId }),
   broadcastTimerStatus: (payload: TimerStatusPayload) =>
     invoke<void>("broadcast_timer_status", { payload }),
+  getPetPrefs: () => invoke<PetPrefs>("get_pet_prefs"),
+  updatePetPrefs: (payload: {
+    paused: boolean;
+    skin: string;
+    lowAnimation: boolean;
+  }) => invoke<PetPrefs>("update_pet_prefs", payload),
+  openShelfAbovePet: () => invoke<void>("open_shelf_above_pet"),
+  openPetMenu: () => invoke<void>("open_pet_menu"),
+  hidePetMenu: () => invoke<void>("hide_pet_menu"),
+  quitApp: () => invoke<void>("quit_app"),
 };
 
 export const events = {
@@ -151,4 +162,12 @@ export const events = {
     listen<NoteItem[]>("notes-updated", (e) => cb(e.payload)),
   onTimerStatus: (cb: (payload: TimerStatusPayload) => void): Promise<UnlistenFn> =>
     listen<TimerStatusPayload>("timer-status", (e) => cb(e.payload)),
+  onPetPrefsUpdated: (cb: (prefs: PetPrefs) => void): Promise<UnlistenFn> =>
+    listen<PetPrefs>("pet-prefs-updated", (e) => cb(e.payload)),
+  onShelfAnimateIn: (cb: () => void): Promise<UnlistenFn> =>
+    listen<void>("shelf-animate-in", () => cb()),
+  onShelfAnimateOut: (cb: () => void): Promise<UnlistenFn> =>
+    listen<void>("shelf-animate-out", () => cb()),
+  onPetMenuOpened: (cb: () => void): Promise<UnlistenFn> =>
+    listen<void>("pet-menu-opened", () => cb()),
 };

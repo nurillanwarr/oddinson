@@ -100,11 +100,11 @@ pub fn run() {
                 }
             });
 
-            // Global Hotkey 2: Alt + Q -> Floating Drop Shelf
+            // Global Hotkey 2: Alt + Q -> Floating Drop Shelf (pops above Thor)
             let shelf_shortcut = Shortcut::new(Some(Modifiers::ALT), Code::KeyQ);
             let _ = app.global_shortcut().on_shortcut(shelf_shortcut, move |app, _sc, event| {
                 if event.state() == ShortcutState::Pressed {
-                    toggle_window(app, "shelf", false);
+                    commands::open_shelf_above_pet(app.clone());
                 }
             });
 
@@ -185,6 +185,12 @@ pub fn run() {
             commands::open_sticky_note,
             commands::close_sticky_note,
             commands::broadcast_timer_status,
+            commands::get_pet_prefs,
+            commands::update_pet_prefs,
+            commands::open_shelf_above_pet,
+            commands::open_pet_menu,
+            commands::hide_pet_menu,
+            commands::quit_app,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Oddinson");

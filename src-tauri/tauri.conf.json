@@ -29,13 +29,13 @@
         "label": "shelf",
         "title": "Oddinson Shelf",
         "url": "shelf.html",
-        "width": 680,
-        "height": 420,
+        "width": 670,
+        "height": 252,
         "resizable": true,
         "decorations": false,
         "transparent": true,
         "alwaysOnTop": true,
-        "center": true,
+        "center": false,
         "skipTaskbar": true,
         "visible": false
       },
@@ -55,6 +55,21 @@
         "skipTaskbar": true,
         "shadow": false,
         "visible": true
+      },
+      {
+        "label": "pet-menu",
+        "title": "Oddinson Pet Menu",
+        "url": "pet-menu.html",
+        "width": 236,
+        "height": 334,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "center": false,
+        "skipTaskbar": true,
+        "shadow": false,
+        "visible": false
       }
     ],
     "security": {

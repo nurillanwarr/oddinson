@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
+import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
 import {
   Archive,
+  ArrowUpDown,
   Check,
   ClipboardPaste,
   Code2,
@@ -12,18 +14,18 @@ import {
   Film,
   FolderOpen,
   Image as ImageIcon,
-  Layers,
   LayoutGrid,
   List,
   Loader2,
   Palette,
+  Pause,
+  Play,
   RefreshCw,
   ScanText,
-  StickyNote,
-  Timer as TimerIcon,
   Trash2,
   Upload,
   X,
+  Zap,
 } from "lucide-react";
 import { api, events } from "./lib/tauri";
 import { extractDroppedImageUrl } from "./lib/dropUrl";
@@ -36,11 +38,13 @@ import { ShelfNotesTab } from "./components/ShelfNotesTab";
 import type {
   NoteItem,
   PaletteColor,
+  PetPrefs,
   ShelfItem,
   ShelfPreview,
 } from "./types/oddinson";
 
 type ShelfTab = "files" | "timer" | "notes";
+type SortMode = "newest" | "name" | "size";
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -66,13 +70,35 @@ function KindIcon({ kind, className }: { kind: string; className?: string }) {
   }
 }
 
+function badgeColor(ext: string): string {
+  switch (ext) {
+    case "png":
+      return "bg-emerald-500/85 text-white";
+    case "jpg":
+    case "jpeg":
+    case "webp":
+      return "bg-sky-500/85 text-white";
+    case "zip":
+    case "rar":
+    case "7z":
+      return "bg-amber-500/90 text-[#181A1F]";
+    case "pdf":
+      return "bg-rose-500/85 text-white";
+    default:
+      return "bg-white/15 text-[#E6E9EF]";
+  }
+}
+
 export function ShelfApp() {
   const [activeTab, setActiveTab] = useState<ShelfTab>("files");
+  const [animState, setAnimState] = useState<"in" | "out">("in");
+  const [animKey, setAnimKey] = useState(0);
 
   // Files state
   const [items, setItems] = useState<ShelfItem[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [viewMode, setViewMode] = useState<"strip" | "list">("strip");
+  const [sortMode, setSortMode] = useState<SortMode>("newest");
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [busyLabel, setBusyLabel] = useState<string | null>(null);
@@ -87,10 +113,17 @@ export function ShelfApp() {
   );
   const [showConvertMenu, setShowConvertMenu] = useState(false);
 
+  // Pet prefs (for Pause/Resume button right in header)
+  const [petPrefs, setPetPrefs] = useState<PetPrefs>({
+    paused: false,
+    skin: "classic",
+    low_animation: false,
+  });
+
   // Notes state
   const [notes, setNotes] = useState<NoteItem[]>([]);
 
-  // Timer state (lives at root of Shelf so it keeps ticking across tabs & while hidden)
+  // Timer state
   const [timerMode, setTimerMode] = useState<TimerMode>("pomodoro");
   const [timerRunning, setTimerRunning] = useState(false);
   const [pomoPresetMin, setPomoPresetMin] = useState(25);
@@ -105,17 +138,36 @@ export function ShelfApp() {
     setToast(msg);
     setTimeout(() => {
       setToast((prev) => (prev === msg ? null : prev));
-    }, 2000);
+    }, 1800);
   }, []);
+
+  const closeWithAnimation = useCallback(() => {
+    setAnimState("out");
+    window.setTimeout(() => {
+      api.hideShelfWindow();
+    }, 135);
+  }, []);
+
+  // Auto-adjust window height cleanly per tab (compact 252px on Files, 388px on Timer/Notes)
+  useEffect(() => {
+    const hasModal = Boolean(preview || paletteModal || ocrModal);
+    const targetHeight =
+      hasModal || activeTab !== "files" ? 388 : selectedIds.length > 0 ? 276 : 244;
+    getCurrentWindow()
+      .setSize(new LogicalSize(670, targetHeight))
+      .catch(() => {});
+  }, [activeTab, selectedIds.length, preview, paletteModal, ocrModal]);
 
   const refreshAll = useCallback(async () => {
     try {
-      const [fileList, noteList] = await Promise.all([
+      const [fileList, noteList, prefs] = await Promise.all([
         api.getShelfItems(),
         api.getNotes(),
+        api.getPetPrefs(),
       ]);
       setItems(fileList);
       setNotes(noteList);
+      setPetPrefs(prefs);
     } catch (err) {
       showToast(String(err));
     }
@@ -130,6 +182,18 @@ export function ShelfApp() {
       .then((fn) => unlisteners.push(fn));
     events
       .onNotesUpdated((updated) => setNotes(updated))
+      .then((fn) => unlisteners.push(fn));
+    events
+      .onPetPrefsUpdated((p) => setPetPrefs(p))
+      .then((fn) => unlisteners.push(fn));
+    events
+      .onShelfAnimateIn(() => {
+        setAnimState("in");
+        setAnimKey((k) => k + 1);
+      })
+      .then((fn) => unlisteners.push(fn));
+    events
+      .onShelfAnimateOut(() => closeWithAnimation())
       .then((fn) => unlisteners.push(fn));
 
     getCurrentWebview()
@@ -146,7 +210,7 @@ export function ShelfApp() {
               const updated = await api.addShelfFiles(paths);
               setItems(updated);
               setActiveTab("files");
-              showToast(`+${paths.length} file masuk ke Shelf`);
+              showToast(`+${paths.length} added`);
             } catch (err) {
               showToast(String(err));
             }
@@ -158,7 +222,7 @@ export function ShelfApp() {
     return () => {
       unlisteners.forEach((u) => u());
     };
-  }, [refreshAll, showToast]);
+  }, [refreshAll, showToast, closeWithAnimation]);
 
   // Timer tick & broadcast to Thor Pet
   useEffect(() => {
@@ -230,9 +294,19 @@ export function ShelfApp() {
     return () => window.clearInterval(tick);
   }, [timerRunning, timerMode, isBreak, pomoPresetMin]);
 
+  const sortedItems = useMemo(() => {
+    const copy = [...items];
+    if (sortMode === "name") {
+      copy.sort((a, b) => a.name.localeCompare(b.name));
+    } else if (sortMode === "size") {
+      copy.sort((a, b) => b.size_bytes - a.size_bytes);
+    }
+    return copy;
+  }, [items, sortMode]);
+
   const selectedItems = useMemo(
-    () => items.filter((i) => selectedIds.includes(i.id)),
-    [items, selectedIds]
+    () => sortedItems.filter((i) => selectedIds.includes(i.id)),
+    [sortedItems, selectedIds]
   );
   const primarySelected = selectedItems[0] ?? null;
 
@@ -254,24 +328,22 @@ export function ShelfApp() {
       const updated = await api.pasteToShelf();
       setItems(updated);
       setActiveTab("files");
-      showToast("Disimpan dari clipboard ke Shelf");
+      showToast("Pasted to tray");
     } catch (err) {
       showToast(String(err));
     }
   }, [showToast]);
 
   const handleCopyFiles = useCallback(async () => {
-    const targets = selectedItems.length > 0 ? selectedItems : items;
+    const targets = selectedItems.length > 0 ? selectedItems : sortedItems;
     if (targets.length === 0) return;
     try {
       await api.copyShelfFilesToClipboard(targets.map((t) => t.path));
-      showToast(
-        `${targets.length} file disalin — tinggal Ctrl+V di Figma/Explorer`
-      );
+      showToast(`Copied ${targets.length} file(s) — Ctrl+V anywhere`);
     } catch (err) {
       showToast(String(err));
     }
-  }, [selectedItems, items, showToast]);
+  }, [selectedItems, sortedItems, showToast]);
 
   const handleOpenPreview = useCallback(
     async (item: ShelfItem | null) => {
@@ -291,12 +363,12 @@ export function ShelfApp() {
     format: "png" | "jpg" | "webp" | "pdf"
   ) => {
     setShowConvertMenu(false);
-    setBusyLabel(`Convert ke ${format.toUpperCase()}...`);
+    setBusyLabel(`Converting to ${format.toUpperCase()}...`);
     try {
       const res = await api.convertShelfImage(item.path, format);
       setItems(res.items);
       const outName = res.output_path.split("\\").pop() ?? res.output_path;
-      showToast(`✓ ${outName} ditambahkan ke Shelf`);
+      showToast(`Saved ${outName}`);
     } catch (err) {
       showToast(String(err));
     } finally {
@@ -305,7 +377,7 @@ export function ShelfApp() {
   };
 
   const handlePalette = async (item: ShelfItem) => {
-    setBusyLabel("Mengekstrak warna...");
+    setBusyLabel("Extracting palette...");
     try {
       const colors = await api.extractImagePalette(item.path);
       setPaletteModal({ name: item.name, colors });
@@ -317,12 +389,12 @@ export function ShelfApp() {
   };
 
   const handleOcr = async (item: ShelfItem) => {
-    setBusyLabel("Menjalankan Windows OCR...");
+    setBusyLabel("Running Windows OCR...");
     try {
       const text = await api.runWindowsOcr(item.path);
       setOcrModal({
         name: item.name,
-        text: text || "(Tidak ada teks yang terdeteksi pada gambar ini.)",
+        text: text || "(No text detected in this image.)",
       });
     } catch (err) {
       showToast(String(err));
@@ -338,7 +410,22 @@ export function ShelfApp() {
     setSelectedIds([]);
   }, [selectedIds]);
 
-  // Keyboard shortcuts
+  const cycleSort = () => {
+    setSortMode((prev) =>
+      prev === "newest" ? "name" : prev === "name" ? "size" : "newest"
+    );
+  };
+
+  const togglePausePet = async () => {
+    const next = { ...petPrefs, paused: !petPrefs.paused };
+    setPetPrefs(next);
+    await api.updatePetPrefs({
+      paused: next.paused,
+      skin: next.skin,
+      lowAnimation: next.low_animation,
+    });
+  };
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -346,7 +433,7 @@ export function ShelfApp() {
         else if (paletteModal) setPaletteModal(null);
         else if (ocrModal) setOcrModal(null);
         else if (showConvertMenu) setShowConvertMenu(false);
-        else api.hideShelfWindow();
+        else closeWithAnimation();
         return;
       }
 
@@ -374,25 +461,17 @@ export function ShelfApp() {
       if (e.ctrlKey && e.key.toLowerCase() === "v") {
         e.preventDefault();
         handlePaste();
-        return;
-      }
-      if (e.ctrlKey && e.key.toLowerCase() === "a") {
+      } else if (e.ctrlKey && e.key.toLowerCase() === "a") {
         e.preventDefault();
-        setSelectedIds(items.map((i) => i.id));
-        return;
-      }
-      if (e.ctrlKey && e.key.toLowerCase() === "c" && items.length > 0) {
+        setSelectedIds(sortedItems.map((i) => i.id));
+      } else if (e.ctrlKey && e.key.toLowerCase() === "c" && sortedItems.length > 0) {
         e.preventDefault();
         handleCopyFiles();
-        return;
-      }
-      if (e.key === " " && primarySelected) {
+      } else if (e.key === " " && primarySelected) {
         e.preventDefault();
         if (preview) setPreview(null);
         else handleOpenPreview(primarySelected);
-        return;
-      }
-      if (e.key === "Delete" && selectedIds.length > 0) {
+      } else if (e.key === "Delete" && selectedIds.length > 0) {
         e.preventDefault();
         handleRemoveSelected();
       }
@@ -406,9 +485,10 @@ export function ShelfApp() {
     paletteModal,
     ocrModal,
     showConvertMenu,
-    items,
+    sortedItems,
     primarySelected,
     selectedIds,
+    closeWithAnimation,
     handlePaste,
     handleCopyFiles,
     handleOpenPreview,
@@ -417,7 +497,10 @@ export function ShelfApp() {
 
   return (
     <div
-      className="relative flex h-screen w-screen flex-col overflow-hidden rounded-2xl border border-[#333842] bg-[#1E1E1E] shadow-2xl"
+      key={animKey}
+      className={`relative flex h-screen w-screen flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#1A1B1F]/96 shadow-2xl backdrop-blur-md ${
+        animState === "in" ? "animate-shelf-in" : "animate-shelf-out"
+      }`}
       onDragOver={(e) => {
         e.preventDefault();
         setIsDraggingOver(true);
@@ -428,12 +511,12 @@ export function ShelfApp() {
         setIsDraggingOver(false);
         const url = extractDroppedImageUrl(e.dataTransfer);
         if (!url) return;
-        setBusyLabel("Mengunduh gambar dari browser...");
+        setBusyLabel("Fetching image...");
         try {
           const updated = await api.addShelfImageUrl(url);
           setItems(updated);
           setActiveTab("files");
-          showToast("⚡ Gambar web masuk ke Shelf!");
+          showToast("Image caught ⚡");
         } catch (err) {
           showToast(String(err));
         } finally {
@@ -441,96 +524,121 @@ export function ShelfApp() {
         }
       }}
     >
-      {/* Draggable Header with 3 Tabs (Files | Timer | Notes) */}
+      {/* Compact 1-Row Header */}
       <div
         data-tauri-drag-region
-        className="flex items-center justify-between border-b border-[#333842] px-3.5 py-2"
+        className="flex items-center justify-between border-b border-white/8 px-3.5 py-2"
       >
-        <div data-tauri-drag-region className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded-md border border-sky-400/40 bg-sky-400/10 text-sky-300">
-              <Layers className="h-3.5 w-3.5" />
-            </div>
-            <span
-              data-tauri-drag-region
-              className="text-xs font-semibold tracking-wide text-[#ECEFF4]"
-            >
-              Oddinson
+        <div data-tauri-drag-region className="flex items-center gap-2.5">
+          <span
+            data-tauri-drag-region
+            className="text-[13px] font-semibold tracking-tight text-[#ECEFF4]"
+          >
+            Oddinson
+          </span>
+
+          <div className="flex items-center gap-0.5 rounded-lg bg-white/5 p-0.5">
+            {(
+              [
+                { id: "files", label: "Files" },
+                { id: "timer", label: "Timer" },
+                { id: "notes", label: "Notes" },
+              ] as const
+            ).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setActiveTab(t.id)}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11.5px] font-medium transition ${
+                  activeTab === t.id
+                    ? "bg-white/12 text-[#ECEFF4]"
+                    : "text-[#8B949E] hover:text-[#ECEFF4]"
+                }`}
+              >
+                {t.label}
+                {t.id === "timer" && timerRunning && (
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                )}
+              </button>
+            ))}
+          </div>
+
+          {activeTab === "files" && (
+            <span className="text-[11px] text-[#7D8796]">
+              {items.length} {items.length === 1 ? "item" : "items"}
             </span>
-          </div>
-
-          <div className="flex items-center gap-1 rounded-lg border border-[#333842] bg-[#252526] p-0.5">
-            <button
-              type="button"
-              onClick={() => setActiveTab("files")}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
-                activeTab === "files"
-                  ? "bg-[#2D3139] text-sky-300"
-                  : "text-[#8B949E] hover:text-[#ECEFF4]"
-              }`}
-            >
-              Files
-              <span className="font-mono-code text-[10px] text-[#5F6B80]">
-                {items.length}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("timer")}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
-                activeTab === "timer"
-                  ? "bg-[#2D3139] text-sky-300"
-                  : "text-[#8B949E] hover:text-[#ECEFF4]"
-              }`}
-            >
-              <TimerIcon className="h-3 w-3" />
-              Timer
-              {timerRunning && (
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("notes")}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
-                activeTab === "notes"
-                  ? "bg-[#2D3139] text-sky-300"
-                  : "text-[#8B949E] hover:text-[#ECEFF4]"
-              }`}
-            >
-              <StickyNote className="h-3 w-3" />
-              Notes
-              <span className="font-mono-code text-[10px] text-[#5F6B80]">
-                {notes.length}
-              </span>
-            </button>
-          </div>
+          )}
         </div>
 
+        {/* Right Compact Controls */}
         <div className="flex items-center gap-1">
           {activeTab === "files" && (
             <>
+              <div className="flex items-center rounded-lg bg-white/5 p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("strip")}
+                  className={`rounded-md p-1 transition ${
+                    viewMode === "strip"
+                      ? "bg-white/12 text-[#ECEFF4]"
+                      : "text-[#8B949E] hover:text-[#ECEFF4]"
+                  }`}
+                  title="Card strip view"
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("list")}
+                  className={`rounded-md p-1 transition ${
+                    viewMode === "list"
+                      ? "bg-white/12 text-[#ECEFF4]"
+                      : "text-[#8B949E] hover:text-[#ECEFF4]"
+                  }`}
+                  title="List view"
+                >
+                  <List className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={cycleSort}
+                className="rounded-lg bg-white/5 p-1.5 text-[#9AA4B2] transition hover:bg-white/10 hover:text-[#ECEFF4]"
+                title={`Sort: ${sortMode}`}
+              >
+                <ArrowUpDown className="h-3.5 w-3.5" />
+              </button>
+            </>
+          )}
+
+          <button
+            type="button"
+            onClick={togglePausePet}
+            className={`rounded-lg p-1.5 transition ${
+              petPrefs.paused
+                ? "bg-sky-400/20 text-sky-300"
+                : "bg-white/5 text-[#9AA4B2] hover:bg-white/10 hover:text-[#ECEFF4]"
+            }`}
+            title={petPrefs.paused ? "Resume Thor" : "Pause Thor"}
+          >
+            {petPrefs.paused ? (
+              <Play className="h-3.5 w-3.5" />
+            ) : (
+              <Pause className="h-3.5 w-3.5" />
+            )}
+          </button>
+
+          {activeTab === "files" && (
+            <>
+              <div className="mx-0.5 h-4 w-px bg-white/10" />
               <button
                 type="button"
                 onClick={handlePaste}
-                className="rounded-md p-1.5 text-[#94A0B4] transition hover:bg-[#2D3139] hover:text-yellow-300"
-                title="Paste gambar/file/URL dari clipboard (Ctrl+V)"
+                className="rounded-lg bg-white/5 p-1.5 text-[#9AA4B2] transition hover:bg-white/10 hover:text-yellow-300"
+                title="Paste image/file (Ctrl+V)"
               >
                 <ClipboardPaste className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode(viewMode === "grid" ? "list" : "grid")}
-                className="rounded-md p-1.5 text-[#94A0B4] transition hover:bg-[#2D3139] hover:text-[#ECEFF4]"
-                title="Ganti Grid / List"
-              >
-                {viewMode === "grid" ? (
-                  <List className="h-3.5 w-3.5" />
-                ) : (
-                  <LayoutGrid className="h-3.5 w-3.5" />
-                )}
               </button>
               {items.length > 0 && (
                 <button
@@ -539,58 +647,54 @@ export function ShelfApp() {
                     const updated = await api.clearShelf();
                     setItems(updated);
                     setSelectedIds([]);
-                    showToast("Shelf dikosongkan");
+                    showToast("Cleared");
                   }}
-                  className="rounded-md p-1.5 text-[#94A0B4] transition hover:bg-[#2D3139] hover:text-red-400"
-                  title="Kosongkan Shelf"
+                  className="rounded-lg bg-white/5 p-1.5 text-[#9AA4B2] transition hover:bg-red-500/15 hover:text-red-400"
+                  title="Clear tray"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               )}
             </>
           )}
+
           <button
             type="button"
-            onClick={() => api.hideShelfWindow()}
-            className="rounded-md p-1.5 text-[#94A0B4] transition hover:bg-[#2D3139] hover:text-[#ECEFF4]"
-            title="Sembunyikan (Esc / Alt+Q)"
+            onClick={closeWithAnimation}
+            className="ml-0.5 flex h-6 w-6 items-center justify-center rounded-full border border-sky-400/40 bg-sky-400/15 text-yellow-300 transition hover:bg-sky-400/25"
+            title="Hide tray (Esc / Alt+Q)"
           >
-            <X className="h-3.5 w-3.5" />
+            <Zap className="h-3 w-3 fill-current" />
           </button>
         </div>
       </div>
 
-      {/* Status / Toast Banner */}
+      {/* Inline subtle toast */}
       {(toast || busyLabel) && (
-        <div className="flex items-center justify-center gap-2 border-b border-[#333842] bg-[#252526] px-3 py-1 text-[11px] text-yellow-300">
+        <div className="flex items-center justify-center gap-1.5 border-b border-white/8 bg-[#22242A] px-3 py-1 text-[11px] text-sky-300">
           {busyLabel && <Loader2 className="h-3 w-3 animate-spin" />}
           <span>{busyLabel ?? toast}</span>
         </div>
       )}
 
-      {/* TAB 1: FILES */}
+      {/* TAB 1: COMPACT HORIZONTAL FILES STRIP */}
       {activeTab === "files" && (
         <>
-          <div className="relative flex-1 overflow-y-auto p-3">
-            {items.length === 0 ? (
-              <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-[#333842] bg-[#252526]/40 p-6 text-center">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-400/10 text-sky-300 ring-1 ring-sky-400/30">
-                  <Upload className="h-5 w-5" />
-                </div>
-                <p className="mt-2.5 text-sm font-medium text-[#ECEFF4]">
-                  Drop file atau gambar ke sini (atau langsung ke Thor ⚡)
-                </p>
-                <p className="mt-1 text-xs text-[#94A0B4]">
-                  Tarik dari File Explorer / Browser, atau tekan{" "}
-                  <kbd className="rounded bg-[#2D3139] px-1.5 py-0.5 font-mono-code text-[10px] text-yellow-300">
+          <div className="relative flex-1 overflow-x-auto overflow-y-hidden p-3">
+            {sortedItems.length === 0 ? (
+              <div className="flex h-full items-center justify-center gap-3 rounded-xl border border-dashed border-white/12 bg-white/[0.02] px-4 text-center">
+                <Upload className="h-4 w-4 text-sky-400" />
+                <p className="text-xs text-[#9AA4B2]">
+                  Drop files onto Thor or here, or press{" "}
+                  <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono-code text-[10px] text-[#ECEFF4]">
                     Ctrl+V
                   </kbd>{" "}
-                  untuk paste screenshot & gambar.
+                  to paste.
                 </p>
               </div>
-            ) : viewMode === "grid" ? (
-              <div className="grid grid-cols-4 gap-2.5">
-                {items.map((item) => {
+            ) : viewMode === "strip" ? (
+              <div className="flex h-full items-center gap-2.5">
+                {sortedItems.map((item) => {
                   const isSelected = selectedIds.includes(item.id);
                   return (
                     <button
@@ -600,18 +704,13 @@ export function ShelfApp() {
                         handleToggleSelect(item.id, e.ctrlKey || e.metaKey)
                       }
                       onDoubleClick={() => handleOpenPreview(item)}
-                      className={`group relative flex flex-col overflow-hidden rounded-xl border text-left transition ${
+                      className={`group relative flex h-[152px] w-[116px] shrink-0 flex-col overflow-hidden rounded-xl border p-1.5 text-left transition ${
                         isSelected
-                          ? "border-sky-400/70 bg-[#2D3139] ring-1 ring-sky-400/30"
-                          : "border-[#333842] bg-[#252526] hover:border-[#4A5568]"
+                          ? "border-sky-400/70 bg-white/10"
+                          : "border-white/8 bg-[#22242A] hover:border-white/20"
                       }`}
                     >
-                      {isSelected && (
-                        <span className="absolute right-2 top-2 z-10 flex h-4 w-4 items-center justify-center rounded-full bg-sky-400 text-[#1E1E1E]">
-                          <Check className="h-2.5 w-2.5 stroke-[3]" />
-                        </span>
-                      )}
-                      <div className="flex h-20 w-full items-center justify-center overflow-hidden bg-[#1E1E1E]">
+                      <div className="relative flex h-[96px] w-full items-center justify-center overflow-hidden rounded-lg bg-[#15161A]">
                         {item.thumbnail_data_url ? (
                           <img
                             src={item.thumbnail_data_url}
@@ -621,16 +720,31 @@ export function ShelfApp() {
                         ) : (
                           <KindIcon
                             kind={item.kind}
-                            className="h-7 w-7 text-[#5F6B80]"
+                            className="h-7 w-7 text-[#7D8796]"
                           />
                         )}
+
+                        {/* Top-left format pill */}
+                        <span
+                          className={`absolute left-1.5 top-1.5 rounded px-1.5 py-0.5 font-mono-code text-[9px] font-bold uppercase shadow ${badgeColor(
+                            item.extension
+                          )}`}
+                        >
+                          {item.extension || "FILE"}
+                        </span>
+
+                        {isSelected && (
+                          <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-sky-400 text-[#181A1F]">
+                            <Check className="h-2.5 w-2.5 stroke-[3]" />
+                          </span>
+                        )}
                       </div>
-                      <div className="p-2">
+
+                      <div className="mt-1.5 px-0.5 text-center">
                         <p className="truncate text-[11px] font-medium text-[#ECEFF4]">
                           {item.name}
                         </p>
-                        <p className="mt-0.5 font-mono-code text-[10px] text-[#5F6B80]">
-                          {item.extension.toUpperCase() || "FILE"} ·{" "}
+                        <p className="mt-0.5 font-mono-code text-[9.5px] text-[#7D8796]">
                           {formatBytes(item.size_bytes)}
                         </p>
                       </div>
@@ -639,8 +753,8 @@ export function ShelfApp() {
                 })}
               </div>
             ) : (
-              <div className="space-y-1.5">
-                {items.map((item) => {
+              <div className="h-full space-y-1 overflow-y-auto pr-1">
+                {sortedItems.map((item) => {
                   const isSelected = selectedIds.includes(item.id);
                   return (
                     <button
@@ -650,37 +764,25 @@ export function ShelfApp() {
                         handleToggleSelect(item.id, e.ctrlKey || e.metaKey)
                       }
                       onDoubleClick={() => handleOpenPreview(item)}
-                      className={`flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left transition ${
+                      className={`flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-1.5 text-left transition ${
                         isSelected
-                          ? "border-sky-400/70 bg-[#2D3139]"
-                          : "border-[#333842] bg-[#252526] hover:border-[#4A5568]"
+                          ? "border-sky-400/70 bg-white/10"
+                          : "border-white/6 bg-[#22242A] hover:border-white/15"
                       }`}
                     >
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#1E1E1E]">
-                        {item.thumbnail_data_url ? (
-                          <img
-                            src={item.thumbnail_data_url}
-                            alt={item.name}
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <KindIcon
-                            kind={item.kind}
-                            className="h-4 w-4 text-[#94A0B4]"
-                          />
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-medium text-[#ECEFF4]">
-                          {item.name}
-                        </p>
-                        <p className="font-mono-code text-[10px] text-[#5F6B80]">
-                          {formatBytes(item.size_bytes)}
-                          {item.width && item.height
-                            ? ` · ${item.width}×${item.height}`
-                            : ""}
-                        </p>
-                      </div>
+                      <span
+                        className={`rounded px-1.5 py-0.5 font-mono-code text-[9px] font-bold uppercase ${badgeColor(
+                          item.extension
+                        )}`}
+                      >
+                        {item.extension || "FILE"}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-xs text-[#ECEFF4]">
+                        {item.name}
+                      </span>
+                      <span className="font-mono-code text-[10px] text-[#7D8796]">
+                        {formatBytes(item.size_bytes)}
+                      </span>
                     </button>
                   );
                 })}
@@ -688,25 +790,26 @@ export function ShelfApp() {
             )}
 
             {isDraggingOver && (
-              <div className="pointer-events-none absolute inset-2 z-30 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-sky-300 bg-[#1E1E1E]/90 backdrop-blur-xs">
-                <Upload className="h-7 w-7 text-sky-300" />
-                <p className="mt-2 text-sm font-semibold text-yellow-300">
-                  Lepaskan file ke Oddinson Shelf
-                </p>
+              <div className="pointer-events-none absolute inset-2 z-30 flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-sky-400 bg-[#1A1B1F]/90">
+                <Upload className="h-5 w-5 text-sky-400" />
+                <span className="text-xs font-semibold text-[#ECEFF4]">
+                  Drop to park in Oddinson
+                </span>
               </div>
             )}
           </div>
 
-          {items.length > 0 && (
-            <div className="relative border-t border-[#333842] bg-[#252526] px-3 py-2">
-              {showConvertMenu && primarySelected?.kind === "image" && (
-                <div className="absolute bottom-12 left-3 z-20 flex items-center gap-1 rounded-lg border border-[#333842] bg-[#1E1E1E] p-1.5 shadow-xl">
+          {/* Sleek Selection Action Strip (only when item(s) selected) */}
+          {selectedIds.length > 0 && primarySelected && (
+            <div className="relative flex items-center justify-between border-t border-white/8 bg-[#22242A] px-3 py-1.5">
+              {showConvertMenu && primarySelected.kind === "image" && (
+                <div className="absolute bottom-11 left-3 z-20 flex items-center gap-1 rounded-lg border border-white/10 bg-[#1A1B1F] p-1 shadow-xl">
                   {(["png", "jpg", "webp", "pdf"] as const).map((fmt) => (
                     <button
                       key={fmt}
                       type="button"
                       onClick={() => handleConvert(primarySelected, fmt)}
-                      className="rounded-md px-2.5 py-1 font-mono-code text-[11px] font-medium uppercase text-[#ECEFF4] transition hover:bg-sky-400 hover:text-[#1E1E1E]"
+                      className="rounded-md px-2 py-1 font-mono-code text-[10.5px] font-medium uppercase text-[#ECEFF4] transition hover:bg-sky-400 hover:text-[#181A1F]"
                     >
                       {fmt}
                     </button>
@@ -714,77 +817,68 @@ export function ShelfApp() {
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <button
+                type="button"
+                onClick={handleCopyFiles}
+                className="inline-flex items-center gap-1.5 rounded-md bg-sky-400 px-2.5 py-1 text-[11px] font-semibold text-[#181A1F] transition hover:bg-sky-300"
+              >
+                <Copy className="h-3 w-3" />
+                Copy {selectedItems.length} file{selectedItems.length > 1 ? "s" : ""}
+              </button>
+
+              <div className="flex items-center gap-1">
                 <button
                   type="button"
-                  onClick={handleCopyFiles}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-sky-400 px-3 py-1.5 text-xs font-semibold text-[#1E1E1E] transition hover:bg-sky-300"
+                  onClick={() => handleOpenPreview(primarySelected)}
+                  className="rounded-md bg-white/6 p-1.5 text-[#ECEFF4] hover:bg-white/12"
+                  title="Quick Preview (Space)"
                 >
-                  <Copy className="h-3.5 w-3.5" />
-                  {selectedItems.length > 0
-                    ? `Copy ${selectedItems.length} File`
-                    : `Copy Semua (${items.length})`}
+                  <Eye className="h-3.5 w-3.5" />
                 </button>
-
-                {primarySelected && (
-                  <div className="flex items-center gap-1">
+                {primarySelected.kind === "image" && (
+                  <>
                     <button
                       type="button"
-                      onClick={() => handleOpenPreview(primarySelected)}
-                      className="rounded-md border border-[#333842] bg-[#2D3139] p-1.5 text-[#ECEFF4] transition hover:border-sky-400/50"
-                      title="Quick Preview (Space)"
+                      onClick={() => setShowConvertMenu((v) => !v)}
+                      className="rounded-md bg-white/6 p-1.5 text-[#ECEFF4] hover:bg-white/12"
+                      title="Convert PNG / JPG / WebP / PDF"
                     >
-                      <Eye className="h-3.5 w-3.5" />
+                      <RefreshCw className="h-3.5 w-3.5" />
                     </button>
-
-                    {primarySelected.kind === "image" && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => setShowConvertMenu((v) => !v)}
-                          className="rounded-md border border-[#333842] bg-[#2D3139] p-1.5 text-[#ECEFF4] transition hover:border-sky-400/50"
-                          title="Convert (PNG / JPG / WebP / PDF)"
-                        >
-                          <RefreshCw className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handlePalette(primarySelected)}
-                          className="rounded-md border border-[#333842] bg-[#2D3139] p-1.5 text-[#ECEFF4] transition hover:border-sky-400/50"
-                          title="Extract Color Palette"
-                        >
-                          <Palette className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleOcr(primarySelected)}
-                          className="rounded-md border border-[#333842] bg-[#2D3139] p-1.5 text-[#ECEFF4] transition hover:border-sky-400/50"
-                          title="Windows OCR"
-                        >
-                          <ScanText className="h-3.5 w-3.5" />
-                        </button>
-                      </>
-                    )}
-
                     <button
                       type="button"
-                      onClick={() => api.revealInExplorer(primarySelected.path)}
-                      className="rounded-md border border-[#333842] bg-[#2D3139] p-1.5 text-[#94A0B4] transition hover:text-[#ECEFF4]"
-                      title="Show in Explorer"
+                      onClick={() => handlePalette(primarySelected)}
+                      className="rounded-md bg-white/6 p-1.5 text-[#ECEFF4] hover:bg-white/12"
+                      title="Color Palette"
                     >
-                      <FolderOpen className="h-3.5 w-3.5" />
+                      <Palette className="h-3.5 w-3.5" />
                     </button>
-
                     <button
                       type="button"
-                      onClick={handleRemoveSelected}
-                      className="rounded-md border border-[#333842] bg-[#2D3139] p-1.5 text-[#94A0B4] transition hover:border-red-500/40 hover:text-red-400"
-                      title="Remove from Shelf (Del)"
+                      onClick={() => handleOcr(primarySelected)}
+                      className="rounded-md bg-white/6 p-1.5 text-[#ECEFF4] hover:bg-white/12"
+                      title="Windows OCR"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <ScanText className="h-3.5 w-3.5" />
                     </button>
-                  </div>
+                  </>
                 )}
+                <button
+                  type="button"
+                  onClick={() => api.revealInExplorer(primarySelected.path)}
+                  className="rounded-md bg-white/6 p-1.5 text-[#9AA4B2] hover:text-[#ECEFF4]"
+                  title="Show in Explorer"
+                >
+                  <FolderOpen className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRemoveSelected}
+                  className="rounded-md bg-white/6 p-1.5 text-[#9AA4B2] hover:text-red-400"
+                  title="Remove (Del)"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
               </div>
             </div>
           )}
@@ -863,7 +957,7 @@ export function ShelfApp() {
         </div>
       )}
 
-      {/* TAB 3: NOTES & CHECKLISTS */}
+      {/* TAB 3: NOTES */}
       {activeTab === "notes" && (
         <div className="flex-1 overflow-hidden">
           <ShelfNotesTab
@@ -875,12 +969,12 @@ export function ShelfApp() {
             onDeleteNote={async (id) => {
               const updated = await api.deleteNote(id);
               setNotes(updated);
-              showToast("Catatan dihapus");
+              showToast("Note deleted");
             }}
             onPopOutSticky={async (noteId) => {
               try {
                 await api.openStickyNote(noteId);
-                showToast("Sticky note ditempel ke desktop ⚡");
+                showToast("Sticky note pinned to desktop ⚡");
               } catch (err) {
                 showToast(String(err));
               }
@@ -889,21 +983,15 @@ export function ShelfApp() {
         </div>
       )}
 
-      {/* Footer Hints */}
-      <div className="flex items-center justify-between border-t border-[#333842] bg-[#1E1E1E] px-3.5 py-1 font-mono-code text-[10px] text-[#5F6B80]">
-        <span>Ctrl+1..3 tab · Ctrl+V paste · Space preview · Esc hide</span>
-        <span>ODDINSON v1.0 · Alt+Q</span>
-      </div>
-
       {/* Quick Preview Modal */}
       {preview && (
-        <div className="fixed inset-0 z-40 flex flex-col bg-[#1E1E1E]/95 p-3 backdrop-blur-xs">
-          <div className="flex items-center justify-between border-b border-[#333842] pb-2">
+        <div className="fixed inset-0 z-40 flex flex-col bg-[#1A1B1F]/97 p-3">
+          <div className="flex items-center justify-between border-b border-white/10 pb-2">
             <div className="min-w-0">
               <p className="truncate text-xs font-semibold text-[#ECEFF4]">
                 {preview.name}
               </p>
-              <p className="font-mono-code text-[10px] text-[#5F6B80]">
+              <p className="font-mono-code text-[10px] text-[#7D8796]">
                 {formatBytes(preview.size_bytes)}
                 {preview.width && preview.height
                   ? ` · ${preview.width} × ${preview.height} px`
@@ -914,21 +1002,21 @@ export function ShelfApp() {
               <button
                 type="button"
                 onClick={() => api.openFileDefault(preview.path)}
-                className="rounded bg-[#2D3139] px-2 py-1 text-[11px] text-[#ECEFF4] hover:bg-[#333842]"
+                className="rounded bg-white/10 px-2 py-1 text-[11px] text-[#ECEFF4] hover:bg-white/15"
               >
                 Open
               </button>
               <button
                 type="button"
                 onClick={() => setPreview(null)}
-                className="rounded p-1 text-[#94A0B4] hover:text-[#ECEFF4]"
+                className="rounded p-1 text-[#9AA4B2] hover:text-[#ECEFF4]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
           </div>
 
-          <div className="mt-3 flex flex-1 items-center justify-center overflow-auto rounded-lg border border-[#333842] bg-[#252526] p-2">
+          <div className="mt-2.5 flex flex-1 items-center justify-center overflow-auto rounded-lg border border-white/8 bg-[#15161A] p-2">
             {preview.image_data_url ? (
               <img
                 src={preview.image_data_url}
@@ -940,18 +1028,18 @@ export function ShelfApp() {
                 {preview.text_content}
               </pre>
             ) : (
-              <div className="text-center text-xs text-[#94A0B4]">
+              <div className="text-center text-xs text-[#9AA4B2]">
                 <KindIcon
                   kind={preview.kind}
-                  className="mx-auto mb-2 h-8 w-8 text-[#5F6B80]"
+                  className="mx-auto mb-2 h-8 w-8 text-[#7D8796]"
                 />
-                <p>Preview langsung tidak tersedia untuk tipe file ini.</p>
+                <p>No inline preview for this file type.</p>
                 <button
                   type="button"
                   onClick={() => api.openFileDefault(preview.path)}
-                  className="mt-2 rounded-md bg-sky-400 px-3 py-1 text-xs font-semibold text-[#1E1E1E]"
+                  className="mt-2 rounded-md bg-sky-400 px-3 py-1 text-xs font-semibold text-[#181A1F]"
                 >
-                  Buka dengan Aplikasi Default
+                  Open with Default App
                 </button>
               </div>
             )}
@@ -962,51 +1050,45 @@ export function ShelfApp() {
       {/* Palette Modal */}
       {paletteModal && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-sm rounded-xl border border-[#333842] bg-[#252526] p-4 shadow-2xl">
+          <div className="w-full max-w-sm rounded-xl border border-white/10 bg-[#22242A] p-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <div className="min-w-0">
                 <h3 className="text-xs font-semibold text-[#ECEFF4]">
                   Color Palette
                 </h3>
-                <p className="truncate text-[11px] text-[#5F6B80]">
+                <p className="truncate text-[11px] text-[#7D8796]">
                   {paletteModal.name}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setPaletteModal(null)}
-                className="text-[#94A0B4] hover:text-[#ECEFF4]"
+                className="text-[#9AA4B2] hover:text-[#ECEFF4]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-
-            <div className="mt-3 space-y-2">
+            <div className="mt-3 space-y-1.5">
               {paletteModal.colors.map((c) => (
                 <button
                   key={c.hex}
                   type="button"
                   onClick={async () => {
                     await api.copyToClipboard(c.hex);
-                    showToast(`Disalin ${c.hex}`);
+                    showToast(`Copied ${c.hex}`);
                   }}
-                  className="flex w-full items-center justify-between rounded-lg border border-[#333842] bg-[#1E1E1E] px-2.5 py-2 text-left transition hover:border-sky-400/50"
+                  className="flex w-full items-center justify-between rounded-lg border border-white/8 bg-[#1A1B1F] px-2.5 py-1.5 text-left hover:border-sky-400/50"
                 >
                   <div className="flex items-center gap-2.5">
                     <span
-                      className="h-6 w-6 rounded-md ring-1 ring-white/15"
+                      className="h-5 w-5 rounded ring-1 ring-white/15"
                       style={{ backgroundColor: c.hex }}
                     />
-                    <div>
-                      <p className="font-mono-code text-xs font-semibold text-[#ECEFF4]">
-                        {c.hex}
-                      </p>
-                      <p className="font-mono-code text-[10px] text-[#5F6B80]">
-                        {c.rgb}
-                      </p>
-                    </div>
+                    <span className="font-mono-code text-xs font-semibold text-[#ECEFF4]">
+                      {c.hex}
+                    </span>
                   </div>
-                  <span className="rounded bg-[#2D3139] px-2 py-0.5 font-mono-code text-[10px] text-yellow-300">
+                  <span className="rounded bg-white/8 px-2 py-0.5 font-mono-code text-[10px] text-sky-300">
                     {c.tailwind}
                   </span>
                 </button>
@@ -1019,40 +1101,38 @@ export function ShelfApp() {
       {/* OCR Modal */}
       {ocrModal && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-4">
-          <div className="flex max-h-[85%] w-full max-w-md flex-col rounded-xl border border-[#333842] bg-[#252526] p-4 shadow-2xl">
+          <div className="flex max-h-[85%] w-full max-w-md flex-col rounded-xl border border-white/10 bg-[#22242A] p-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <div className="min-w-0">
                 <h3 className="text-xs font-semibold text-[#ECEFF4]">
-                  Hasil Windows OCR
+                  Windows OCR Result
                 </h3>
-                <p className="truncate text-[11px] text-[#5F6B80]">
+                <p className="truncate text-[11px] text-[#7D8796]">
                   {ocrModal.name}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setOcrModal(null)}
-                className="text-[#94A0B4] hover:text-[#ECEFF4]"
+                className="text-[#9AA4B2] hover:text-[#ECEFF4]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-
-            <pre className="mt-3 flex-1 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-[#333842] bg-[#1E1E1E] p-3 font-mono-code text-xs leading-relaxed text-[#ECEFF4]">
+            <pre className="mt-3 flex-1 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-white/8 bg-[#1A1B1F] p-3 font-mono-code text-xs leading-relaxed text-[#ECEFF4]">
               {ocrModal.text}
             </pre>
-
-            <div className="mt-3 flex justify-end gap-2">
+            <div className="mt-3 flex justify-end">
               <button
                 type="button"
                 onClick={async () => {
                   await api.copyToClipboard(ocrModal.text);
-                  showToast("Teks OCR disalin ke clipboard");
+                  showToast("OCR text copied");
                 }}
-                className="inline-flex items-center gap-1.5 rounded-md bg-sky-400 px-3 py-1.5 text-xs font-semibold text-[#1E1E1E] hover:bg-sky-300"
+                className="inline-flex items-center gap-1.5 rounded-md bg-sky-400 px-3 py-1.5 text-xs font-semibold text-[#181A1F] hover:bg-sky-300"
               >
                 <Copy className="h-3.5 w-3.5" />
-                Copy Teks
+                Copy Text
               </button>
             </div>
           </div>

@@ -70,3 +70,39 @@
 .animate-bubble-pop {
   animation: bubble-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+
+@keyframes shelf-pop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.84);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes shelf-pop-out {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.88);
+  }
+}
+
+.animate-shelf-in {
+  transform-origin: bottom center;
+  animation: shelf-pop-in 210ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-shelf-out {
+  transform-origin: bottom center;
+  animation: shelf-pop-out 140ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}

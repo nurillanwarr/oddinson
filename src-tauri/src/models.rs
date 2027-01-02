@@ -157,6 +157,23 @@ pub struct TimerStatusPayload {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PetPrefs {
+    pub paused: bool,
+    pub skin: String,
+    pub low_animation: bool,
+}
+
+impl Default for PetPrefs {
+    fn default() -> Self {
+        Self {
+            paused: false,
+            skin: "classic".to_string(),
+            low_animation: false,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PersistedData {
     pub workspace_roots: Vec<String>,
     #[serde(default)]
@@ -171,6 +188,8 @@ pub struct PersistedData {
     pub watcher_rules: Vec<WatcherRule>,
     #[serde(default)]
     pub notes: Vec<NoteItem>,
+    #[serde(default)]
+    pub pet_prefs: PetPrefs,
 }
 
 impl Default for PersistedData {
@@ -184,6 +203,7 @@ impl Default for PersistedData {
             clipboard_history: Vec::new(),
             shelf_items: Vec::new(),
             watcher_rules: Vec::new(),
+            pet_prefs: PetPrefs::default(),
             notes: vec![NoteItem {
                 id: "note-welcome".to_string(),
                 title: "Daily Focus Checklist".to_string(),

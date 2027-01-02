@@ -5,8 +5,9 @@ use crate::context::{
 };
 use crate::models::{
     now_ms, AppSettings, ClipboardItem, ConvertResult, GitProgressReport, NoteChecklistItem,
-    NoteItem, PackedContextResult, PaletteColor, PersistedData, ProjectFileEntry, ProjectInfo,
-    ShelfItem, ShelfPreview, SnippetItem, TimerStatusPayload, WatcherActivity, WatcherRule,
+    NoteItem, PackedContextResult, PaletteColor, PersistedData, PetPrefs, ProjectFileEntry,
+    ProjectInfo, ShelfItem, ShelfPreview, SnippetItem, TimerStatusPayload, WatcherActivity,
+    WatcherRule,
 };
 use crate::runner::{start_dev_server as runner_start, stop_dev_server as runner_stop, ServerManager};
 use crate::scanner::scan_workspace_projects;
@@ -906,4 +907,119 @@ pub fn close_sticky_note(app: AppHandle, note_id: String) {
 #[tauri::command]
 pub fn broadcast_timer_status(app: AppHandle, payload: TimerStatusPayload) {
     let _ = app.emit("timer-status", payload);
+}
+
+#[tauri::command]
+pub fn get_pet_prefs(state: State<'_, AppState>) -> Result<PetPrefs, String> {
+    let data = state.data.lock().map_err(|_| "Data lock poisoned".to_string())?;
+    Ok(data.pet_prefs.clone())
+}
+
+#[tauri::command]
+pub fn update_pet_prefs(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    paused: bool,
+    skin: String,
+    low_animation: bool,
+) -> Result<PetPrefs, String> {
+    let mut data = state.data.lock().map_err(|_| "Data lock poisoned".to_string())?;
+    let valid_skin = match skin.as_str() {
+        "stormbreaker" | "awakened" => skin,
+        _ => "classic".to_string(),
+    };
+    data.pet_prefs = PetPrefs {
+        paused,
+        skin: valid_skin,
+        low_animation,
+    };
+    persist_shelf_without_thumbnails(&app, &data)?;
+    let prefs = data.pet_prefs.clone();
+    let _ = app.emit("pet-prefs-updated", &prefs);
+    Ok(prefs)
+}
+
+pub fn position_window_above_pet(app: &AppHandle, target_label: &str) {
+    let Some(target) = app.get_webview_window(target_label) else {
+        return;
+    };
+    let Some(pet) = app.get_webview_window("pet") else {
+        return;
+    };
+    let Ok(pet_pos) = pet.outer_position() else {
+        return;
+    };
+    let Ok(pet_size) = pet.outer_size() else {
+        return;
+    };
+    let Ok(target_size) = target.outer_size() else {
+        return;
+    };
+    let monitor = pet
+        .current_monitor()
+        .ok()
+        .flatten()
+        .or_else(|| app.primary_monitor().ok().flatten());
+
+    let pet_center_x = pet_pos.x + (pet_size.width as i32) / 2;
+    let mut x = pet_center_x - (target_size.width as i32) / 2;
+    let mut y = pet_pos.y - (target_size.height as i32) - 8;
+
+    if let Some(mon) = monitor {
+        let margin = (12.0 * mon.scale_factor()) as i32;
+        let min_x = mon.position().x + margin;
+        let max_x = mon.position().x + (mon.size().width as i32) - (target_size.width as i32) - margin;
+        let min_y = mon.position().y + margin;
+        x = x.clamp(min_x, max_x.max(min_x));
+        if y < min_y {
+            y = min_y;
+        }
+    }
+
+    let _ = target.set_position(tauri::PhysicalPosition::new(x, y));
+}
+
+#[tauri::command]
+pub fn open_shelf_above_pet(app: AppHandle) {
+    if let Some(menu) = app.get_webview_window("pet-menu") {
+        let _ = menu.hide();
+    }
+    if let Some(shelf) = app.get_webview_window("shelf") {
+        let visible = shelf.is_visible().unwrap_or(false);
+        if visible {
+            let _ = app.emit("shelf-animate-out", ());
+        } else {
+            position_window_above_pet(&app, "shelf");
+            let _ = shelf.show();
+            let _ = shelf.set_focus();
+            let _ = app.emit("shelf-animate-in", ());
+        }
+    }
+}
+
+#[tauri::command]
+pub fn open_pet_menu(app: AppHandle) {
+    if let Some(menu) = app.get_webview_window("pet-menu") {
+        let visible = menu.is_visible().unwrap_or(false);
+        if visible {
+            let _ = menu.hide();
+        } else {
+            position_window_above_pet(&app, "pet-menu");
+            let _ = menu.show();
+            let _ = menu.set_focus();
+            let _ = app.emit("pet-menu-opened", ());
+        }
+    }
+}
+
+#[tauri::command]
+pub fn hide_pet_menu(app: AppHandle) {
+    if let Some(menu) = app.get_webview_window("pet-menu") {
+        let _ = menu.hide();
+    }
+}
+
+#[tauri::command]
+pub fn quit_app(app: AppHandle) {
+    app.exit(0);
 }
