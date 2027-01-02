@@ -1,6 +1,6 @@
 [package]
 name = "oddinson"
-version = "0.5.3"
+version = "1.0.0"
 description = "Oddinson — Personal Command Center & Dev-Design Companion for Windows"
 authors = ["Nuril Anwar"]
 license = "MIT"

@@ -5,6 +5,8 @@ import type {
   ClipboardItem,
   ConvertResult,
   GitProgressReport,
+  NoteChecklistItem,
+  NoteItem,
   PackedContextResult,
   PaletteColor,
   ProjectFileEntry,
@@ -14,6 +16,7 @@ import type {
   ShelfItem,
   ShelfPreview,
   SnippetItem,
+  TimerStatusPayload,
   WatcherActivity,
   WatcherRule,
 } from "../types/oddinson";
@@ -112,6 +115,25 @@ export const api = {
   deleteWatcherRule: (id: string) =>
     invoke<WatcherRule[]>("delete_watcher_rule", { id }),
   getWatcherActivity: () => invoke<WatcherActivity[]>("get_watcher_activity"),
+
+  // v1.0.0: Notes, Desktop Sticky Notes & Timer Broadcast
+  getNotes: () => invoke<NoteItem[]>("get_notes"),
+  upsertNote: (payload: {
+    id?: string;
+    title: string;
+    isChecklist: boolean;
+    content: string;
+    items: NoteChecklistItem[];
+    color: string;
+    pinned: boolean;
+  }) => invoke<NoteItem[]>("upsert_note", payload),
+  deleteNote: (id: string) => invoke<NoteItem[]>("delete_note", { id }),
+  openStickyNote: (noteId: string) =>
+    invoke<void>("open_sticky_note", { noteId }),
+  closeStickyNote: (noteId: string) =>
+    invoke<void>("close_sticky_note", { noteId }),
+  broadcastTimerStatus: (payload: TimerStatusPayload) =>
+    invoke<void>("broadcast_timer_status", { payload }),
 };
 
 export const events = {
@@ -125,4 +147,8 @@ export const events = {
     listen<ShelfItem[]>("shelf-updated", (e) => cb(e.payload)),
   onWatcherActivity: (cb: (items: WatcherActivity[]) => void): Promise<UnlistenFn> =>
     listen<WatcherActivity[]>("watcher-activity", (e) => cb(e.payload)),
+  onNotesUpdated: (cb: (items: NoteItem[]) => void): Promise<UnlistenFn> =>
+    listen<NoteItem[]>("notes-updated", (e) => cb(e.payload)),
+  onTimerStatus: (cb: (payload: TimerStatusPayload) => void): Promise<UnlistenFn> =>
+    listen<TimerStatusPayload>("timer-status", (e) => cb(e.payload)),
 };

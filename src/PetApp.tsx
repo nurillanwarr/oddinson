@@ -367,6 +367,7 @@ export function PetApp() {
   const [shelfCount, setShelfCount] = useState(0);
   const [bubble, setBubble] = useState<string | null>(null);
   const [bubbleKey, setBubbleKey] = useState(0);
+  const [timerBadge, setTimerBadge] = useState<string | null>(null);
 
   const moodRef = useRef<PetMood>("walk");
   moodRef.current = mood;
@@ -475,6 +476,23 @@ export function PetApp() {
       .onWatcherActivity((items) => {
         if (items.length > 0) {
           showBubble("New file caught! ⚡", 2400);
+        }
+      })
+      .then((u) => unlisteners.push(u));
+
+    events
+      .onTimerStatus((status) => {
+        if (status.finished) {
+          setTimerBadge(null);
+          setMood("thunder");
+          showBubble("Focus done! ⚡", 3200);
+          window.setTimeout(() => {
+            if (moodRef.current === "thunder") setMood("walk");
+          }, 1800);
+        } else if (status.running) {
+          setTimerBadge(status.display);
+        } else {
+          setTimerBadge(null);
         }
       })
       .then((u) => unlisteners.push(u));
@@ -791,15 +809,19 @@ export function PetApp() {
       }}
       title="Klik: Drop Shelf (Alt+Q) · Tahan & geser: Angkat Thor · Klik kanan: Command Palette (Alt+Space)"
     >
-      {/* Animated Pixel Speech Bubble */}
-      {bubble && (
+      {/* Animated Pixel Speech Bubble OR Live Focus Timer Pill */}
+      {bubble ? (
         <div
           key={bubbleKey}
           className="animate-bubble-pop mb-0.5 max-w-[116px] truncate rounded-md border border-sky-400/70 bg-[#1E1E1E]/95 px-2 py-0.5 text-center font-mono-code text-[9px] font-bold tracking-tight text-yellow-300 shadow-lg"
         >
           {bubble}
         </div>
-      )}
+      ) : timerBadge ? (
+        <div className="mb-0.5 rounded-full border border-sky-400/60 bg-[#1E1E1E]/95 px-2 py-0.5 font-mono-code text-[10px] font-bold text-sky-300 shadow-lg">
+          ⚡ {timerBadge}
+        </div>
+      ) : null}
 
       {/* Pixel Thor + Mjölnir */}
       <div

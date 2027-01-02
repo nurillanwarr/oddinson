@@ -129,6 +129,34 @@ pub struct WatcherActivity {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NoteChecklistItem {
+    pub id: String,
+    pub text: String,
+    pub done: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NoteItem {
+    pub id: String,
+    pub title: String,
+    pub is_checklist: bool,
+    pub content: String,
+    pub items: Vec<NoteChecklistItem>,
+    pub color: String,
+    pub pinned: bool,
+    pub updated_at: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TimerStatusPayload {
+    pub running: bool,
+    pub mode: String,
+    pub display: String,
+    pub label: String,
+    pub finished: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PersistedData {
     pub workspace_roots: Vec<String>,
     #[serde(default)]
@@ -141,6 +169,8 @@ pub struct PersistedData {
     pub shelf_items: Vec<ShelfItem>,
     #[serde(default)]
     pub watcher_rules: Vec<WatcherRule>,
+    #[serde(default)]
+    pub notes: Vec<NoteItem>,
 }
 
 impl Default for PersistedData {
@@ -154,6 +184,32 @@ impl Default for PersistedData {
             clipboard_history: Vec::new(),
             shelf_items: Vec::new(),
             watcher_rules: Vec::new(),
+            notes: vec![NoteItem {
+                id: "note-welcome".to_string(),
+                title: "Daily Focus Checklist".to_string(),
+                is_checklist: true,
+                content: String::new(),
+                items: vec![
+                    NoteChecklistItem {
+                        id: "chk-1".to_string(),
+                        text: "Review active projects (Alt+Space)".to_string(),
+                        done: true,
+                    },
+                    NoteChecklistItem {
+                        id: "chk-2".to_string(),
+                        text: "Start 25m Pomodoro focus round".to_string(),
+                        done: false,
+                    },
+                    NoteChecklistItem {
+                        id: "chk-3".to_string(),
+                        text: "Pop out this checklist as a sticky note".to_string(),
+                        done: false,
+                    },
+                ],
+                color: "emerald".to_string(),
+                pinned: true,
+                updated_at: now,
+            }],
             snippets: vec![
                 SnippetItem {
                     id: "snip-git-commit".to_string(),

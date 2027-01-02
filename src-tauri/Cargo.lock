@@ -2685,7 +2685,7 @@ dependencies = [
 
 [[package]]
 name = "oddinson"
-version = "0.5.3"
+version = "1.0.0"
 dependencies = [
  "arboard",
  "base64 0.22.1",

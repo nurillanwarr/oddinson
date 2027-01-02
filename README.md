@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.5.3-38BDF8?style=flat-square" />
+  <img alt="Version" src="https://img.shields.io/badge/version-1.0.0-38BDF8?style=flat-square" />
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%2F11-1E1E1E?style=flat-square" />
   <img alt="Stack" src="https://img.shields.io/badge/stack-Tauri%20v2%20%7C%20Rust%20%7C%20React-FACC15?style=flat-square" />
   <img alt="License" src="https://img.shields.io/badge/license-MIT-22C55E?style=flat-square" />
@@ -48,14 +48,18 @@ It combines **three focused surfaces** in a single offline-first app:
   - **Auto Git Progress Log**: aggregates Git commits (1 day / 7 days / 30 days) across one project or your entire workspace into a ready-to-share Markdown progress report.
   - **Smart Folder Watcher (Opt-in)**: monitors selected folders in the background to auto-add incoming files to the Drop Shelf and optionally generate lightweight `.webp` copies.
 
-### 2. Floating Drop Shelf (`Alt + Q`)
-- **Drag &amp; Drop** local files from Windows Explorer or web images from your browser, or press **`Ctrl + V`** to capture screenshots, copied images, or image URLs straight into the Shelf.
-- **Multi-Select &amp; Multi-File Copy (`Ctrl + C`)**: copies selected files as native Windows `CF_HDROP` so you can paste them all at once (`Ctrl + V`) into Figma, Explorer, Notion, or messaging apps.
-- **Quick Preview (`Space`)**: instant preview for high-res images (with dimensions and file size) and text/code files.
-- **100% Offline Utilities**:
-  - **Image Converter**: convert images locally to `PNG`, `JPG`, `WebP`, or `PDF` (pure Rust PDF generation, no external binaries).
-  - **Color Palette Extractor**: extracts the top 6 dominant colors with `#HEX`, `RGB`, and nearest Tailwind CSS color tokens.
-  - **Windows Native OCR**: extracts text from screenshots and images offline using Windows 10/11 built-in `Windows.Media.Ocr`.
+### 2. Floating Drop Shelf (`Alt + Q`) — `Files` | `Timer` | `Notes`
+- **Files Tab**:
+  - **Drag &amp; Drop** local files from Windows Explorer or web images from your browser, or press **`Ctrl + V`** to capture screenshots, copied images, or image URLs straight into the Shelf.
+  - **Multi-Select &amp; Multi-File Copy (`Ctrl + C`)**: copies selected files as native Windows `CF_HDROP` so you can paste them all at once (`Ctrl + V`) into Figma, Explorer, Notion, or messaging apps.
+  - **Quick Preview (`Space`)**: instant preview for high-res images (with dimensions and file size) and text/code files.
+  - **100% Offline Utilities**: local image converter (`PNG`, `JPG`, `WebP`, `PDF`), 6-color `#HEX` + Tailwind Palette Extractor, and Windows Native OCR (`Windows.Media.Ocr`).
+- **Timer Tab (`Pomodoro` | `Timer` | `Stopwatch`)**:
+  - Circular progress ring with `15m / 25m / 50m` presets, `Round 1 of 4` tracker, custom countdown, and stopwatch.
+  - When the Shelf is closed while running, the **live countdown floats above Pixel Thor's head**, and Thor triggers a lightning strike when a focus session finishes.
+- **Notes &amp; Desktop Sticky Notes Tab**:
+  - Create plain notes or interactive **Checklists** with live completion progress bars, search, pins, and 5 color themes.
+  - **Pop-out as Desktop Sticky Notes**: detach any note or checklist into an independent, always-on-top, draggable, live-synced sticky note on your Windows desktop.
 
 ### 3. Pixel Thor &amp; Mjölnir Desktop Pet
 - **4-Frame Walk Cycle**: patrols edge-to-edge above the Windows taskbar with cape flutter, Mjölnir spin idle animations, and occasional **God of Thunder** lightning strikes.

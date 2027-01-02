@@ -118,9 +118,14 @@ pub fn run() {
         })
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
+                let label = window.label();
+                if label.starts_with("sticky-") {
+                    // Allow desktop sticky notes to close cleanly
+                    return;
+                }
                 api.prevent_close();
                 // Keep Thor Pet always active; only hide main/shelf on close
-                if window.label() != "pet" {
+                if label != "pet" {
                     let _ = window.hide();
                 }
             }
@@ -174,6 +179,12 @@ pub fn run() {
             commands::upsert_watcher_rule,
             commands::delete_watcher_rule,
             commands::get_watcher_activity,
+            commands::get_notes,
+            commands::upsert_note,
+            commands::delete_note,
+            commands::open_sticky_note,
+            commands::close_sticky_note,
+            commands::broadcast_timer_status,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Oddinson");

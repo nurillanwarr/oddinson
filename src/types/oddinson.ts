@@ -112,3 +112,28 @@ export interface WatcherActivity {
   file_name: string;
   action: string;
 }
+
+export interface NoteChecklistItem {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
+export interface NoteItem {
+  id: string;
+  title: string;
+  is_checklist: boolean;
+  content: string;
+  items: NoteChecklistItem[];
+  color: "slate" | "emerald" | "amber" | "sky" | "rose" | string;
+  pinned: boolean;
+  updated_at: number;
+}
+
+export interface TimerStatusPayload {
+  running: boolean;
+  mode: "pomodoro" | "timer" | "stopwatch" | string;
+  display: string;
+  label: string;
+  finished: boolean;
+}

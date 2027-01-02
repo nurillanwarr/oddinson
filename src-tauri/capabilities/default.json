@@ -1,12 +1,13 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Default capability for Oddinson main, shelf, and pet windows",
-  "windows": ["main", "shelf", "pet"],
+  "description": "Default capability for Oddinson main, shelf, pet, and sticky note windows",
+  "windows": ["main", "shelf", "pet", "sticky-*"],
   "permissions": [
     "core:default",
     "core:window:allow-hide",
     "core:window:allow-show",
+    "core:window:allow-close",
     "core:window:allow-set-focus",
     "core:window:allow-start-dragging",
     "core:window:allow-set-position",

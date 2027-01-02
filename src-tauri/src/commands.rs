@@ -4,9 +4,9 @@ use crate::context::{
     pack_project_context as ctx_pack_context,
 };
 use crate::models::{
-    now_ms, AppSettings, ClipboardItem, ConvertResult, GitProgressReport, PackedContextResult,
-    PaletteColor, PersistedData, ProjectFileEntry, ProjectInfo, ShelfItem, ShelfPreview,
-    SnippetItem, WatcherActivity, WatcherRule,
+    now_ms, AppSettings, ClipboardItem, ConvertResult, GitProgressReport, NoteChecklistItem,
+    NoteItem, PackedContextResult, PaletteColor, PersistedData, ProjectFileEntry, ProjectInfo,
+    ShelfItem, ShelfPreview, SnippetItem, TimerStatusPayload, WatcherActivity, WatcherRule,
 };
 use crate::runner::{start_dev_server as runner_start, stop_dev_server as runner_stop, ServerManager};
 use crate::scanner::scan_workspace_projects;
@@ -18,7 +18,7 @@ use crate::shelf::{
 use crate::storage::save_data;
 use std::process::Command;
 use std::sync::{Arc, Mutex};
-use tauri::{AppHandle, Emitter, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder};
 
 #[cfg(windows)]
 use std::os::windows::process::CommandExt;
@@ -753,4 +753,157 @@ pub fn get_watcher_activity(state: State<'_, AppState>) -> Result<Vec<WatcherAct
         .lock()
         .map_err(|_| "Activity lock poisoned".to_string())?;
     Ok(log.clone())
+}
+
+fn sort_notes(notes: &mut [NoteItem]) {
+    notes.sort_by(|a, b| {
+        b.pinned
+            .cmp(&a.pinned)
+            .then_with(|| b.updated_at.cmp(&a.updated_at))
+    });
+}
+
+#[tauri::command]
+pub fn get_notes(state: State<'_, AppState>) -> Result<Vec<NoteItem>, String> {
+    let data = state.data.lock().map_err(|_| "Data lock poisoned".to_string())?;
+    Ok(data.notes.clone())
+}
+
+#[tauri::command]
+pub fn upsert_note(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: Option<String>,
+    title: String,
+    is_checklist: bool,
+    content: String,
+    items: Vec<NoteChecklistItem>,
+    color: String,
+    pinned: bool,
+) -> Result<Vec<NoteItem>, String> {
+    let mut data = state.data.lock().map_err(|_| "Data lock poisoned".to_string())?;
+    let ts = now_ms();
+    let clean_title = if title.trim().is_empty() {
+        if is_checklist {
+            "Untitled checklist".to_string()
+        } else {
+            "Untitled note".to_string()
+        }
+    } else {
+        title.trim().to_string()
+    };
+    let clean_color = if color.trim().is_empty() {
+        "slate".to_string()
+    } else {
+        color.trim().to_lowercase()
+    };
+
+    if let Some(existing_id) = id {
+        if let Some(note) = data.notes.iter_mut().find(|n| n.id == existing_id) {
+            note.title = clean_title;
+            note.is_checklist = is_checklist;
+            note.content = content;
+            note.items = items;
+            note.color = clean_color;
+            note.pinned = pinned;
+            note.updated_at = ts;
+        } else {
+            data.notes.insert(
+                0,
+                NoteItem {
+                    id: existing_id,
+                    title: clean_title,
+                    is_checklist,
+                    content,
+                    items,
+                    color: clean_color,
+                    pinned,
+                    updated_at: ts,
+                },
+            );
+        }
+    } else {
+        data.notes.insert(
+            0,
+            NoteItem {
+                id: format!("note-{ts}"),
+                title: clean_title,
+                is_checklist,
+                content,
+                items,
+                color: clean_color,
+                pinned,
+                updated_at: ts,
+            },
+        );
+    }
+
+    sort_notes(&mut data.notes);
+    persist_shelf_without_thumbnails(&app, &data)?;
+    let list = data.notes.clone();
+    let _ = app.emit("notes-updated", &list);
+    Ok(list)
+}
+
+#[tauri::command]
+pub fn delete_note(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+) -> Result<Vec<NoteItem>, String> {
+    let mut data = state.data.lock().map_err(|_| "Data lock poisoned".to_string())?;
+    data.notes.retain(|n| n.id != id);
+    persist_shelf_without_thumbnails(&app, &data)?;
+    let list = data.notes.clone();
+    let _ = app.emit("notes-updated", &list);
+    let label = format!("sticky-{id}");
+    if let Some(win) = app.get_webview_window(&label) {
+        let _ = win.close();
+    }
+    Ok(list)
+}
+
+#[tauri::command]
+pub fn open_sticky_note(app: AppHandle, note_id: String) -> Result<(), String> {
+    let safe_id: String = note_id
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
+        .collect();
+    if safe_id.is_empty() {
+        return Err("Invalid note id".to_string());
+    }
+    let label = format!("sticky-{safe_id}");
+    if let Some(existing) = app.get_webview_window(&label) {
+        let _ = existing.show();
+        let _ = existing.set_focus();
+        return Ok(());
+    }
+
+    let url = WebviewUrl::App(format!("sticky.html?id={safe_id}").into());
+    WebviewWindowBuilder::new(&app, &label, url)
+        .title("Oddinson Sticky Note")
+        .inner_size(276.0, 290.0)
+        .min_inner_size(220.0, 180.0)
+        .decorations(false)
+        .transparent(true)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .resizable(true)
+        .center()
+        .build()
+        .map(|_| ())
+        .map_err(|e| format!("Gagal membuka sticky note: {e}"))
+}
+
+#[tauri::command]
+pub fn close_sticky_note(app: AppHandle, note_id: String) {
+    let label = format!("sticky-{note_id}");
+    if let Some(win) = app.get_webview_window(&label) {
+        let _ = win.close();
+    }
+}
+
+#[tauri::command]
+pub fn broadcast_timer_status(app: AppHandle, payload: TimerStatusPayload) {
+    let _ = app.emit("timer-status", payload);
 }

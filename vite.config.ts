@@ -14,6 +14,7 @@ export default defineConfig({
         main: resolve(__dirname, "index.html"),
         shelf: resolve(__dirname, "shelf.html"),
         pet: resolve(__dirname, "pet.html"),
+        sticky: resolve(__dirname, "sticky.html"),
       },
     },
   },

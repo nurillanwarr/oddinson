@@ -507,7 +507,7 @@ export function App() {
           <span>Ctrl+1..4 tab</span>
           <span>Esc sembunyi</span>
         </div>
-        <span>ODDINSON v0.4 · Alt+Space · Shelf Alt+Q</span>
+        <span>ODDINSON v1.0 · Alt+Space · Shelf Alt+Q</span>
       </div>
 
       {isSettingsOpen && (
