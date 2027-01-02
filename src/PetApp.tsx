@@ -20,30 +20,9 @@ type PetMood =
   | "charge"
   | "caught";
 
-const THUNDER_LINES = [
-  "FEEL THE THUNDER! ⚡",
-  "BRING ME THANOS! ⚡",
-  "LIGHTNING STRIKE! ⚡",
-];
-
-const LIFT_LINES = [
-  "Whoa! Put me down! ⚡",
-  "Watch the cape! ⚡",
-  "Stormbreaker's ready! ⚡",
-];
-
-const LAND_LINES = [
-  "BOOM! ⚡",
-  "Asgardian landing! ⚡",
-  "Thunder strikes! ⚡",
-];
-
-const IDLE_LINES = [
-  "Alt+Space anytime ⚡",
-  "For Asgard! ⚡",
-  "Click me for Shelf ⚡",
-  "Stay sharp, dev! ⚡",
-];
+const THUNDER_LINES = ["thunder", "mjolnir"];
+const LIFT_LINES = ["easy there", "holding on"];
+const LAND_LINES = ["landed"];
 
 function pickRandom(arr: string[]): string {
   return arr[Math.floor(Math.random() * arr.length)];
@@ -462,6 +441,7 @@ export function PetApp() {
 
   const isHoveredRef = useRef(false);
   const isFileDraggingRef = useRef(false);
+  const isShelfOpenRef = useRef(false);
 
   const boundsRef = useRef({
     scale: 1,
@@ -484,9 +464,8 @@ export function PetApp() {
   });
 
   const bubbleTimerRef = useRef<number | null>(null);
-  const showBubble = useCallback((text: string, duration = 2400) => {
-    const withBolt = text.includes("⚡") ? text : `⚡ ${text}`;
-    setBubble(withBolt);
+  const showBubble = useCallback((text: string, duration = 2000) => {
+    setBubble(text);
     setBubbleKey((k) => k + 1);
     if (bubbleTimerRef.current) window.clearTimeout(bubbleTimerRef.current);
     bubbleTimerRef.current = window.setTimeout(() => {
@@ -547,8 +526,6 @@ export function PetApp() {
       })
       .catch(() => {});
 
-    showBubble("Oddinson ready! ⚡", 2800);
-
     const unlisteners: Array<() => void> = [];
 
     events
@@ -556,21 +533,32 @@ export function PetApp() {
       .then((u) => unlisteners.push(u));
 
     events
+      .onShelfVisibility((isOpen) => {
+        isShelfOpenRef.current = isOpen;
+        if (isOpen) {
+          setMood("idle");
+        } else if (!prefsRef.current.paused) {
+          setMood("walk");
+        }
+      })
+      .then((u) => unlisteners.push(u));
+
+    events
       .onPetPrefsUpdated((p) => {
         setPrefs(p);
-        setMood(p.paused ? "idle" : "walk");
+        setMood(p.paused || isShelfOpenRef.current ? "idle" : "walk");
       })
       .then((u) => unlisteners.push(u));
 
     events
       .onServerStatus(({ running }) => {
-        if (running) showBubble("Server's up! ⚡", 2400);
+        if (running) showBubble("server up", 2000);
       })
       .then((u) => unlisteners.push(u));
 
     events
       .onWatcherActivity((items) => {
-        if (items.length > 0) showBubble("New file caught! ⚡", 2400);
+        if (items.length > 0) showBubble("file added", 2000);
       })
       .then((u) => unlisteners.push(u));
 
@@ -579,12 +567,12 @@ export function PetApp() {
         if (status.finished) {
           setTimerBadge(null);
           setMood("thunder");
-          showBubble("Focus done! ⚡", 3200);
+          showBubble("focus done", 2800);
           window.setTimeout(() => {
             if (moodRef.current === "thunder") {
-              setMood(prefsRef.current.paused ? "idle" : "walk");
+              setMood(prefsRef.current.paused || isShelfOpenRef.current ? "idle" : "walk");
             }
-          }, 1800);
+          }, 1400);
         } else if (status.running) {
           setTimerBadge(status.display);
         } else {
@@ -598,10 +586,10 @@ export function PetApp() {
         if (event.payload.type === "over" || event.payload.type === "enter") {
           isFileDraggingRef.current = true;
           setMood("charge");
-          showBubble("⚡ DROP IT!", 5000);
+          showBubble("drop", 4000);
         } else if (event.payload.type === "leave") {
           isFileDraggingRef.current = false;
-          setMood(prefsRef.current.paused ? "idle" : "walk");
+          setMood(prefsRef.current.paused || isShelfOpenRef.current ? "idle" : "walk");
           setBubble(null);
         } else if (event.payload.type === "drop") {
           isFileDraggingRef.current = false;
@@ -611,12 +599,12 @@ export function PetApp() {
               const updated = await api.addShelfFiles(paths);
               setShelfCount(updated.length);
               setMood("caught");
-              showBubble(`⚡ CAUGHT +${paths.length}!`, 2400);
+              showBubble(`got it +${paths.length}`, 2000);
               window.setTimeout(() => {
-                setMood(prefsRef.current.paused ? "idle" : "walk");
-              }, 1200);
+                setMood(prefsRef.current.paused || isShelfOpenRef.current ? "idle" : "walk");
+              }, 1000);
             } catch {
-              setMood(prefsRef.current.paused ? "idle" : "walk");
+              setMood(prefsRef.current.paused || isShelfOpenRef.current ? "idle" : "walk");
             }
           }
         }
@@ -685,7 +673,7 @@ export function PetApp() {
           setFrame((f) => (f + 1) % 4);
         }
       },
-      prefs.low_animation ? 340 : 155
+      prefs.low_animation ? 340 : 195
     );
 
     const keepTopTimer = window.setInterval(() => {
@@ -698,6 +686,7 @@ export function PetApp() {
       if (
         cancelled ||
         prefsRef.current.paused ||
+        isShelfOpenRef.current ||
         isHoveredRef.current ||
         isFileDraggingRef.current ||
         dragRef.current.active
@@ -719,7 +708,7 @@ export function PetApp() {
       if (idleTicks > 0) {
         idleTicks -= 1;
         if (idleTicks === 0) {
-          if (Math.random() < 0.35) {
+          if (Math.random() < 0.3) {
             boundsRef.current.dir *= -1;
             setFacingLeft(boundsRef.current.dir < 0);
           }
@@ -733,29 +722,18 @@ export function PetApp() {
         setMood("walk");
       }
 
+      // Calm idle pauses only (no unprompted thunder bursts or random chat spam)
       if (!prefsRef.current.low_animation) {
         const roll = Math.random();
-        if (roll < 0.008) {
-          idleTicks = 20;
-          setMood("thunder");
-          showBubble(pickRandom(THUNDER_LINES), 2200);
-          return;
-        } else if (roll < 0.02) {
+        if (roll < 0.012) {
           idleTicks = 22;
-          setMood("spin");
-          if (Math.random() < 0.35) {
-            showBubble(pickRandom(IDLE_LINES), 2400);
-          }
-          return;
-        } else if (roll < 0.028) {
-          idleTicks = 16;
           setMood("idle");
           return;
         }
       }
 
       const b = boundsRef.current;
-      const step = prefsRef.current.low_animation ? 3 : 5;
+      const step = prefsRef.current.low_animation ? 2 : 3;
       b.x += b.dir * Math.round(step * b.scale);
       if (b.x <= b.minX) {
         b.x = b.minX;
@@ -773,7 +751,7 @@ export function PetApp() {
       } catch {
         // ignore
       }
-    }, prefs.low_animation ? 110 : 65);
+    }, prefs.low_animation ? 120 : 85);
 
     return () => {
       cancelled = true;
@@ -908,11 +886,11 @@ export function PetApp() {
         e.preventDefault();
         isFileDraggingRef.current = true;
         setMood("charge");
-        showBubble("⚡ DROP IT!", 5000);
+        showBubble("drop", 4000);
       }}
       onDragLeave={() => {
         isFileDraggingRef.current = false;
-        setMood(prefsRef.current.paused ? "idle" : "walk");
+        setMood(prefsRef.current.paused || isShelfOpenRef.current ? "idle" : "walk");
         setBubble(null);
       }}
       onDrop={async (e) => {
@@ -920,44 +898,41 @@ export function PetApp() {
         isFileDraggingRef.current = false;
         const url = extractDroppedImageUrl(e.dataTransfer);
         if (!url) {
-          setMood(prefsRef.current.paused ? "idle" : "walk");
+          setMood(prefsRef.current.paused || isShelfOpenRef.current ? "idle" : "walk");
           return;
         }
-        setMood("thunder");
-        showBubble("⚡ CATCHING...", 4000);
+        setMood("charge");
+        showBubble("saving...", 4000);
         try {
           const updated = await api.addShelfImageUrl(url);
           setShelfCount(updated.length);
           setMood("caught");
-          showBubble("⚡ CAUGHT WEB IMG!", 2400);
+          showBubble("got it", 2000);
           window.setTimeout(() => {
-            setMood(prefsRef.current.paused ? "idle" : "walk");
-          }, 1400);
+            setMood(prefsRef.current.paused || isShelfOpenRef.current ? "idle" : "walk");
+          }, 1000);
         } catch {
-          setMood(prefsRef.current.paused ? "idle" : "walk");
-          showBubble("⚡ Failed to fetch", 2000);
+          setMood(prefsRef.current.paused || isShelfOpenRef.current ? "idle" : "walk");
+          showBubble("failed", 1800);
         }
       }}
       onContextMenu={(e) => {
         e.preventDefault();
         isHoveredRef.current = false;
-        if (!prefsRef.current.paused && moodRef.current === "idle") {
-          setMood("walk");
-        }
         api.openPetMenu();
       }}
-      title="Left-click: Drop Shelf · Right-click: Thor Menu · Drag: Lift Thor · Double-click: Thunder ⚡"
+      title="Left-click: Tray · Right-click: Menu · Drag: Lift Thor"
     >
       {bubble ? (
         <div
           key={bubbleKey}
-          className="animate-bubble-pop mb-0.5 max-w-[116px] truncate rounded-md border border-sky-400/70 bg-[#1B1D22]/95 px-2 py-0.5 text-center font-mono-code text-[9px] font-bold tracking-tight text-yellow-300 shadow-lg"
+          className="animate-bubble-pop mb-0.5 max-w-[116px] truncate rounded-md border border-white/10 bg-[#1C1D21]/95 px-2 py-0.5 text-center font-mono-code text-[9.5px] font-medium text-[#E5E7EB] shadow-md"
         >
           {bubble}
         </div>
       ) : timerBadge ? (
-        <div className="mb-0.5 rounded-full border border-sky-400/60 bg-[#1B1D22]/95 px-2 py-0.5 font-mono-code text-[10px] font-bold text-sky-300 shadow-lg">
-          ⚡ {timerBadge}
+        <div className="mb-0.5 rounded-full border border-white/10 bg-[#1C1D21]/95 px-2 py-0.5 font-mono-code text-[10px] font-medium text-[#E5E7EB] shadow-md">
+          {timerBadge}
         </div>
       ) : null}
 
@@ -976,7 +951,7 @@ export function PetApp() {
         />
 
         {shelfCount > 0 && (
-          <span className="absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full border border-[#1B1D22] bg-sky-400 px-1 font-mono-code text-[10px] font-bold text-[#181A1F] shadow">
+          <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-[#1C1D21] bg-[#3B82F6] px-1 font-mono-code text-[9.5px] font-semibold text-white shadow">
             {shelfCount}
           </span>
         )}

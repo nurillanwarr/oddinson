@@ -168,6 +168,8 @@ export const events = {
     listen<void>("shelf-animate-in", () => cb()),
   onShelfAnimateOut: (cb: () => void): Promise<UnlistenFn> =>
     listen<void>("shelf-animate-out", () => cb()),
+  onShelfVisibility: (cb: (visible: boolean) => void): Promise<UnlistenFn> =>
+    listen<boolean>("shelf-visibility", (e) => cb(e.payload)),
   onPetMenuOpened: (cb: () => void): Promise<UnlistenFn> =>
     listen<void>("pet-menu-opened", () => cb()),
 };

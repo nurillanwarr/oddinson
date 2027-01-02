@@ -57,7 +57,7 @@ export function ShelfTimerTab({
       ? 1 - secondsLeft / totalSeconds
       : 0;
 
-  const radius = 64;
+  const radius = 58;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - Math.min(1, Math.max(0, progress)));
 
@@ -71,15 +71,9 @@ export function ShelfTimerTab({
       : "STOPWATCH";
 
   return (
-    <div className="flex h-full flex-col justify-between p-5">
-      {/* Mode Switcher */}
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-[#8B949E]">
-          {running
-            ? "Sisa waktu tampil otomatis di atas kepala Thor ⚡"
-            : "Pilih mode fokus untuk mulai bekerja"}
-        </span>
-        <div className="flex items-center gap-1 rounded-lg border border-[#333842] bg-[#252526] p-0.5">
+    <div className="flex h-full flex-col justify-between px-5 py-4">
+      <div className="flex justify-end">
+        <div className="flex items-center gap-0.5 rounded-lg bg-white/[0.05] p-0.5">
           {(["pomodoro", "timer", "stopwatch"] as const).map((m) => (
             <button
               key={m}
@@ -87,8 +81,8 @@ export function ShelfTimerTab({
               onClick={() => onChangeMode(m)}
               className={`rounded-md px-2.5 py-1 text-[11px] font-medium capitalize transition ${
                 mode === m
-                  ? "bg-[#2D3139] text-sky-300 ring-1 ring-sky-400/30"
-                  : "text-[#8B949E] hover:text-[#ECEFF4]"
+                  ? "bg-white/[0.12] text-[#E5E7EB]"
+                  : "text-[#8B909A] hover:text-[#E5E7EB]"
               }`}
             >
               {m}
@@ -97,26 +91,24 @@ export function ShelfTimerTab({
         </div>
       </div>
 
-      {/* Main Ring + Controls */}
-      <div className="my-auto flex items-center justify-center gap-10">
-        {/* Circular Progress Ring */}
-        <div className="relative flex h-40 w-40 items-center justify-center">
-          <svg className="h-40 w-40 -rotate-90" viewBox="0 0 150 150">
+      <div className="my-auto flex items-center justify-center gap-9">
+        <div className="relative flex h-36 w-36 items-center justify-center">
+          <svg className="h-36 w-36 -rotate-90" viewBox="0 0 136 136">
             <circle
-              cx="75"
-              cy="75"
+              cx="68"
+              cy="68"
               r={radius}
               fill="none"
-              stroke="#2D3139"
-              strokeWidth="6"
+              stroke="rgba(255,255,255,0.08)"
+              strokeWidth="5"
             />
             <circle
-              cx="75"
-              cy="75"
+              cx="68"
+              cy="68"
               r={radius}
               fill="none"
-              stroke={isBreak ? "#22C55E" : "#38BDF8"}
-              strokeWidth="6"
+              stroke={isBreak ? "#22C55E" : "#3B82F6"}
+              strokeWidth="5"
               strokeLinecap="round"
               strokeDasharray={circumference}
               strokeDashoffset={dashOffset}
@@ -124,12 +116,12 @@ export function ShelfTimerTab({
             />
           </svg>
           <div className="absolute flex flex-col items-center">
-            <span className="font-mono-code text-3xl font-bold tracking-tight text-[#ECEFF4]">
+            <span className="font-mono-code text-[28px] font-semibold tracking-tight text-[#E5E7EB]">
               {display}
             </span>
             <span
-              className={`mt-1 font-mono-code text-[10px] font-semibold tracking-widest ${
-                isBreak ? "text-emerald-400" : "text-sky-400"
+              className={`mt-0.5 text-[10px] font-medium tracking-widest ${
+                isBreak ? "text-emerald-400" : "text-[#3B82F6]"
               }`}
             >
               {statusLabel}
@@ -137,36 +129,35 @@ export function ShelfTimerTab({
           </div>
         </div>
 
-        {/* Right Controls */}
-        <div className="flex flex-col gap-3.5">
+        <div className="flex flex-col gap-3">
           {mode === "pomodoro" && (
             <>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-xs font-medium text-[#94A0B4]">
+                <span className="text-xs text-[#8B909A]">
                   Round {pomoRound} of 4
                 </span>
                 <div className="flex items-center gap-1.5">
                   {[1, 2, 3, 4].map((r) => (
                     <span
                       key={r}
-                      className={`h-1.5 w-4 rounded-full transition ${
-                        r <= pomoRound ? "bg-sky-400" : "bg-[#2D3139]"
+                      className={`h-1.5 w-3.5 rounded-full transition ${
+                        r <= pomoRound ? "bg-[#3B82F6]" : "bg-white/10"
                       }`}
                     />
                   ))}
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 {[15, 25, 50].map((min) => (
                   <button
                     key={min}
                     type="button"
                     onClick={() => onSelectPomoPreset(min)}
-                    className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                    className={`rounded-full px-3 py-1 text-[11.5px] font-medium transition ${
                       pomoPresetMin === min && !isBreak
-                        ? "bg-sky-400/20 text-sky-300 ring-1 ring-sky-400/50"
-                        : "bg-[#252526] text-[#94A0B4] ring-1 ring-[#333842] hover:text-[#ECEFF4]"
+                        ? "bg-[#3B82F6]/20 text-[#93C5FD]"
+                        : "bg-white/[0.06] text-[#8B909A] hover:text-[#E5E7EB]"
                     }`}
                   >
                     {min} min
@@ -178,7 +169,7 @@ export function ShelfTimerTab({
 
           {mode === "timer" && (
             <div className="flex items-center gap-2">
-              <span className="text-xs text-[#94A0B4]">Durasi (menit):</span>
+              <span className="text-xs text-[#8B909A]">Minutes</span>
               <input
                 type="number"
                 min={1}
@@ -189,23 +180,16 @@ export function ShelfTimerTab({
                   onChangeCustomMinutes(val);
                 }}
                 onKeyDown={(e) => e.stopPropagation()}
-                className="w-20 rounded-md border border-[#333842] bg-[#252526] px-2.5 py-1 font-mono-code text-xs text-[#ECEFF4] outline-none focus:border-sky-400"
+                className="w-18 rounded-md bg-white/[0.07] px-2.5 py-1 font-mono-code text-xs text-[#E5E7EB] outline-none"
               />
             </div>
           )}
 
-          {mode === "stopwatch" && (
-            <p className="text-xs text-[#8B949E]">
-              Hitung waktu kerja secara bebas — otomatis tampil di atas Thor.
-            </p>
-          )}
-
-          {/* Action Buttons */}
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onToggleRun}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-400 px-4 py-2 text-xs font-semibold text-[#181A1F] transition hover:bg-sky-300"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#3B82F6] px-4 py-1.5 text-xs font-medium text-white transition hover:bg-[#2563EB]"
             >
               {running ? (
                 <>
@@ -223,7 +207,7 @@ export function ShelfTimerTab({
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#333842] bg-[#252526] px-3 py-2 text-xs font-medium text-[#ECEFF4] transition hover:bg-[#2D3139]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1.5 text-xs text-[#E5E7EB] transition hover:bg-white/[0.12]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset
@@ -233,7 +217,7 @@ export function ShelfTimerTab({
               <button
                 type="button"
                 onClick={onSkip}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#333842] bg-[#252526] px-3 py-2 text-xs font-medium text-[#94A0B4] transition hover:text-[#ECEFF4]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1.5 text-xs text-[#8B909A] transition hover:text-[#E5E7EB]"
               >
                 <SkipForward className="h-3.5 w-3.5" />
                 Skip
@@ -241,10 +225,6 @@ export function ShelfTimerTab({
             )}
           </div>
         </div>
-      </div>
-
-      <div className="text-center font-mono-code text-[10px] text-[#5F6B80]">
-        Tip: Tutup Shelf (Esc / Alt+Q) — Thor akan menjaga hitungan mundur di atas taskbar.
       </div>
     </div>
   );

@@ -42,7 +42,7 @@ export function SettingsModal({ roots, onClose, onSave }: SettingsModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-xl border border-[#2D3139] bg-[#252526] p-4 shadow-2xl">
+      <div className="w-full max-w-md rounded-xl border border-[#31343C] bg-[#25272D] p-4 shadow-2xl">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-[#ECEFF4]">
             Pengaturan Oddinson
@@ -57,7 +57,7 @@ export function SettingsModal({ roots, onClose, onSave }: SettingsModalProps) {
         </div>
 
         {/* Autostart + Thor Pet toggles */}
-        <div className="mt-3 space-y-2 rounded-lg border border-[#2D3139] bg-[#1E1E1E] p-3">
+        <div className="mt-3 space-y-2 rounded-lg border border-[#31343C] bg-[#1C1D21] p-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Power className="h-3.5 w-3.5 text-sky-400" />
@@ -76,14 +76,14 @@ export function SettingsModal({ roots, onClose, onSave }: SettingsModalProps) {
               className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
                 autostart
                   ? "bg-sky-400 text-[#181A1F]"
-                  : "bg-[#2D3139] text-[#8B949E] hover:text-[#ECEFF4]"
+                  : "bg-[#31343C] text-[#8B949E] hover:text-[#ECEFF4]"
               }`}
             >
               {autostart ? "ON" : "OFF"}
             </button>
           </div>
 
-          <div className="flex items-center justify-between border-t border-[#2D3139] pt-2">
+          <div className="flex items-center justify-between border-t border-[#31343C] pt-2">
             <div className="flex items-center gap-2">
               <Sparkles className="h-3.5 w-3.5 text-yellow-400" />
               <div>
@@ -98,7 +98,7 @@ export function SettingsModal({ roots, onClose, onSave }: SettingsModalProps) {
             <button
               type="button"
               onClick={() => api.togglePetWindow()}
-              className="rounded-md border border-sky-400/40 bg-sky-400/10 px-2.5 py-1 text-[11px] font-medium text-sky-300 hover:bg-sky-400/20"
+              className="rounded-md border border-sky-400/40 bg-sky-400/10 px-2.5 py-1 text-[11px] font-medium text-[#93C5FD] hover:bg-sky-400/20"
             >
               Toggle Pet
             </button>
@@ -122,7 +122,7 @@ export function SettingsModal({ roots, onClose, onSave }: SettingsModalProps) {
               if (e.key === "Enter") addRoot();
             }}
             placeholder="Contoh: D:\Kuliah atau klik Browse..."
-            className="flex-1 rounded-md border border-[#2D3139] bg-[#1E1E1E] px-2.5 py-1.5 font-mono-code text-xs text-[#ECEFF4] placeholder-[#6E7681] outline-none focus:border-sky-400/60"
+            className="flex-1 rounded-md border border-[#31343C] bg-[#1C1D21] px-2.5 py-1.5 font-mono-code text-xs text-[#ECEFF4] placeholder-[#6E7681] outline-none focus:border-sky-400/60"
           />
           <button
             type="button"
@@ -132,7 +132,7 @@ export function SettingsModal({ roots, onClose, onSave }: SettingsModalProps) {
                 setList([...list, picked]);
               }
             }}
-            className="inline-flex items-center gap-1 rounded-md border border-sky-400/40 bg-sky-400/10 px-2.5 py-1.5 text-xs font-medium text-sky-300 hover:bg-sky-400/20"
+            className="inline-flex items-center gap-1 rounded-md border border-sky-400/40 bg-sky-400/10 px-2.5 py-1.5 text-xs font-medium text-[#93C5FD] hover:bg-sky-400/20"
             title="Pilih folder lewat Windows Explorer"
           >
             <FolderOpen className="h-3.5 w-3.5" />
@@ -141,7 +141,7 @@ export function SettingsModal({ roots, onClose, onSave }: SettingsModalProps) {
           <button
             type="button"
             onClick={addRoot}
-            className="inline-flex items-center gap-1 rounded-md bg-[#2D3139] px-2.5 py-1.5 text-xs font-medium text-[#ECEFF4] hover:bg-[#3A404B]"
+            className="inline-flex items-center gap-1 rounded-md bg-[#31343C] px-2.5 py-1.5 text-xs font-medium text-[#ECEFF4] hover:bg-[#3A404B]"
           >
             <Plus className="h-3.5 w-3.5" />
           </button>
@@ -151,7 +151,7 @@ export function SettingsModal({ roots, onClose, onSave }: SettingsModalProps) {
           {list.map((item) => (
             <div
               key={item}
-              className="flex items-center justify-between rounded-md border border-[#2D3139] bg-[#1E1E1E] px-2.5 py-1.5"
+              className="flex items-center justify-between rounded-md border border-[#31343C] bg-[#1C1D21] px-2.5 py-1.5"
             >
               <span className="truncate font-mono-code text-xs text-[#ECEFF4]">
                 {item}
@@ -167,7 +167,7 @@ export function SettingsModal({ roots, onClose, onSave }: SettingsModalProps) {
           ))}
         </div>
 
-        <div className="mt-4 flex items-center justify-between border-t border-[#2D3139] pt-3">
+        <div className="mt-4 flex items-center justify-between border-t border-[#31343C] pt-3">
           <span className="font-mono-code text-[10px] text-[#8B949E]">
             Alt+Space · Shelf Alt+Q
           </span>
@@ -175,7 +175,7 @@ export function SettingsModal({ roots, onClose, onSave }: SettingsModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md border border-[#2D3139] px-3 py-1.5 text-xs text-[#8B949E] hover:text-[#ECEFF4]"
+              className="rounded-md border border-[#31343C] px-3 py-1.5 text-xs text-[#8B949E] hover:text-[#ECEFF4]"
             >
               Batal
             </button>

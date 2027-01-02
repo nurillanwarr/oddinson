@@ -16,7 +16,7 @@ import type { PetPrefs, ThorSkin } from "./types/oddinson";
 const SKINS: Array<{ id: ThorSkin; label: string }> = [
   { id: "classic", label: "Classic" },
   { id: "stormbreaker", label: "Infinity War" },
-  { id: "awakened", label: "Awakened ⚡" },
+  { id: "awakened", label: "Awakened" },
 ];
 
 function skinLabel(id: string): string {
@@ -86,18 +86,18 @@ export function PetMenuApp() {
   };
 
   return (
-    <div className="animate-shelf-in flex h-screen w-screen flex-col justify-between rounded-xl border border-white/10 bg-[#1B1D22]/96 p-1.5 text-[12.5px] text-[#E6E9EF] shadow-2xl backdrop-blur-md">
+    <div className="flex h-screen w-screen flex-col justify-between rounded-xl border border-white/[0.08] bg-[#1C1D21]/96 p-1.5 text-[12.5px] text-[#E5E7EB] shadow-2xl backdrop-blur-md">
       <div className="space-y-0.5">
         <button
           type="button"
           onClick={() => api.openShelfAbovePet()}
-          className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition hover:bg-white/7"
+          className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition hover:bg-white/[0.06]"
         >
           <span className="inline-flex items-center gap-2.5">
-            <Inbox className="h-3.5 w-3.5 text-[#9AA4B2]" />
+            <Inbox className="h-3.5 w-3.5 text-[#8B909A]" />
             <span>Open tray</span>
           </span>
-          <span className="font-mono-code text-[11px] text-[#7D8796]">
+          <span className="text-[11px] text-[#606570]">
             {shelfCount} {shelfCount === 1 ? "item" : "items"}
           </span>
         </button>
@@ -108,34 +108,30 @@ export function PetMenuApp() {
             await api.hidePetMenu();
             await api.toggleMainWindow();
           }}
-          className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition hover:bg-white/7"
+          className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition hover:bg-white/[0.06]"
         >
           <span className="inline-flex items-center gap-2.5">
-            <Command className="h-3.5 w-3.5 text-[#9AA4B2]" />
-            <span>Command Palette</span>
+            <Command className="h-3.5 w-3.5 text-[#8B909A]" />
+            <span>Palette</span>
           </span>
-          <span className="font-mono-code text-[10px] text-[#7D8796]">
-            Alt+Space
-          </span>
+          <span className="text-[10.5px] text-[#606570]">Alt+Space</span>
         </button>
 
         <button
           type="button"
           onClick={() => patchPrefs({ ...prefs, paused: !prefs.paused })}
-          className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition hover:bg-white/7"
+          className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition hover:bg-white/[0.06]"
         >
-          <span className="inline-flex items-center gap-2.5">
-            {prefs.paused ? (
-              <Play className="h-3.5 w-3.5 text-sky-400" />
-            ) : (
-              <Pause className="h-3.5 w-3.5 text-[#9AA4B2]" />
-            )}
-            <span>{prefs.paused ? "Resume Thor" : "Pause Thor"}</span>
-          </span>
+          {prefs.paused ? (
+            <Play className="h-3.5 w-3.5 text-[#8B909A]" />
+          ) : (
+            <Pause className="h-3.5 w-3.5 text-[#8B909A]" />
+          )}
+          <span>{prefs.paused ? "Resume Thor" : "Pause Thor"}</span>
         </button>
       </div>
 
-      <div className="my-1 border-t border-white/8" />
+      <div className="my-1 border-t border-white/[0.07]" />
 
       <div className="space-y-0.5">
         <button
@@ -144,22 +140,22 @@ export function PetMenuApp() {
             await api.hidePetMenu();
             await api.togglePetWindow();
           }}
-          className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition hover:bg-white/7"
+          className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition hover:bg-white/[0.06]"
         >
-          <EyeOff className="h-3.5 w-3.5 text-[#9AA4B2]" />
+          <EyeOff className="h-3.5 w-3.5 text-[#8B909A]" />
           <span>Hide Thor</span>
         </button>
 
         <button
           type="button"
           onClick={() => patchPrefs({ ...prefs, skin: nextSkin(prefs.skin) })}
-          className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition hover:bg-white/7"
+          className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition hover:bg-white/[0.06]"
         >
           <span className="inline-flex items-center gap-2.5">
-            <Palette className="h-3.5 w-3.5 text-[#9AA4B2]" />
+            <Palette className="h-3.5 w-3.5 text-[#8B909A]" />
             <span>Thor skin</span>
           </span>
-          <span className="text-[11px] font-medium text-sky-300">
+          <span className="text-[11px] text-[#8B909A]">
             {skinLabel(prefs.skin)}
           </span>
         </button>
@@ -169,15 +165,15 @@ export function PetMenuApp() {
           onClick={() =>
             patchPrefs({ ...prefs, low_animation: !prefs.low_animation })
           }
-          className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition hover:bg-white/7"
+          className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition hover:bg-white/[0.06]"
         >
           <span className="inline-flex items-center gap-2.5">
-            <Gauge className="h-3.5 w-3.5 text-[#9AA4B2]" />
+            <Gauge className="h-3.5 w-3.5 text-[#8B909A]" />
             <span>Low animation</span>
           </span>
           <span
             className={`relative inline-flex h-4 w-7 items-center rounded-full transition-colors ${
-              prefs.low_animation ? "bg-sky-400" : "bg-white/15"
+              prefs.low_animation ? "bg-[#3B82F6]" : "bg-white/15"
             }`}
           >
             <span
@@ -194,10 +190,10 @@ export function PetMenuApp() {
             const next = await api.setAutostartEnabled(!autostart);
             setAutostart(next);
           }}
-          className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition hover:bg-white/7"
+          className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition hover:bg-white/[0.06]"
         >
           <span className="inline-flex items-center gap-2.5">
-            <Power className="h-3.5 w-3.5 text-[#9AA4B2]" />
+            <Power className="h-3.5 w-3.5 text-[#8B909A]" />
             <span>Start with Windows</span>
           </span>
           <span
@@ -214,14 +210,14 @@ export function PetMenuApp() {
         </button>
       </div>
 
-      <div className="my-1 border-t border-white/8" />
+      <div className="my-1 border-t border-white/[0.07]" />
 
       <button
         type="button"
         onClick={() => api.quitApp()}
-        className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[#E6E9EF] transition hover:bg-red-500/15 hover:text-red-300"
+        className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[#E5E7EB] transition hover:bg-white/[0.06]"
       >
-        <LogOut className="h-3.5 w-3.5 text-[#9AA4B2]" />
+        <LogOut className="h-3.5 w-3.5 text-[#8B909A]" />
         <span>Quit</span>
       </button>
     </div>

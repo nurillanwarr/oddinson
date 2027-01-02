@@ -82,15 +82,15 @@ export function SnippetsTab({
   return (
     <div className="grid h-full grid-cols-12 overflow-hidden">
       {/* Left list */}
-      <div className="col-span-5 flex flex-col overflow-hidden border-r border-[#333842]">
-        <div className="flex items-center justify-between border-b border-[#333842] px-3 py-1.5">
+      <div className="col-span-5 flex flex-col overflow-hidden border-r border-[#2C2F36]">
+        <div className="flex items-center justify-between border-b border-[#2C2F36] px-3 py-1.5">
           <span className="text-[11px] text-[#5F6B80]">
             {snippets.length} snippet
           </span>
           <button
             type="button"
             onClick={openNewForm}
-            className="inline-flex items-center gap-1 rounded bg-sky-400/15 px-2 py-0.5 text-[11px] font-medium text-yellow-300 transition hover:bg-sky-400/25"
+            className="inline-flex items-center gap-1 rounded bg-sky-400/15 px-2 py-0.5 text-[11px] font-medium text-[#E5E7EB] transition hover:bg-sky-400/25"
           >
             <Plus className="h-3 w-3" />
             Baru
@@ -116,15 +116,15 @@ export function SnippetsTab({
                   onDoubleClick={() => onCopy(item.content)}
                   className={`mb-1 flex w-full flex-col rounded-lg px-3 py-2 text-left transition-colors ${
                     isSelected && !isFormOpen
-                      ? "bg-[#2D3139] ring-1 ring-sky-400/40"
-                      : "hover:bg-[#252526]"
+                      ? "bg-[#31343C] ring-1 ring-white/15"
+                      : "hover:bg-[#25272D]"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-[13px] font-medium text-[#ECEFF4]">
                       {item.title}
                     </span>
-                    <span className="shrink-0 rounded bg-[#1E1E1E] px-1.5 py-0.5 text-[10px] text-sky-300/90 ring-1 ring-[#333842]">
+                    <span className="shrink-0 rounded bg-[#1C1D21] px-1.5 py-0.5 text-[10px] text-[#93C5FD]/90 ring-1 ring-[#2C2F36]">
                       {item.category}
                     </span>
                   </div>
@@ -139,7 +139,7 @@ export function SnippetsTab({
       </div>
 
       {/* Right pane: Form or Detail */}
-      <div className="col-span-7 flex h-full flex-col overflow-hidden bg-[#252526]/60 p-4">
+      <div className="col-span-7 flex h-full flex-col overflow-hidden bg-[#25272D]/60 p-4">
         {isFormOpen ? (
           <form onSubmit={handleSubmit} className="flex h-full flex-col gap-3">
             <div className="flex items-center justify-between">
@@ -162,7 +162,7 @@ export function SnippetsTab({
                 onChange={(e) => setTitle(e.target.value)}
                 onKeyDown={(e) => e.stopPropagation()}
                 placeholder="Judul snippet..."
-                className="col-span-2 rounded-md border border-[#333842] bg-[#1E1E1E] px-2.5 py-1.5 text-xs text-[#ECEFF4] placeholder-[#5F6B80] outline-none focus:border-sky-400/60"
+                className="col-span-2 rounded-md border border-[#2C2F36] bg-[#1C1D21] px-2.5 py-1.5 text-xs text-[#ECEFF4] placeholder-[#5F6B80] outline-none focus:border-sky-400/60"
                 autoFocus
               />
               <input
@@ -171,7 +171,7 @@ export function SnippetsTab({
                 onChange={(e) => setCategory(e.target.value)}
                 onKeyDown={(e) => e.stopPropagation()}
                 placeholder="Tag (git/prompt)"
-                className="rounded-md border border-[#333842] bg-[#1E1E1E] px-2.5 py-1.5 text-xs text-[#ECEFF4] placeholder-[#5F6B80] outline-none focus:border-sky-400/60"
+                className="rounded-md border border-[#2C2F36] bg-[#1C1D21] px-2.5 py-1.5 text-xs text-[#ECEFF4] placeholder-[#5F6B80] outline-none focus:border-sky-400/60"
               />
             </div>
 
@@ -180,20 +180,20 @@ export function SnippetsTab({
               onChange={(e) => setContent(e.target.value)}
               onKeyDown={(e) => e.stopPropagation()}
               placeholder="Tulis prompt AI, perintah terminal, atau potongan kode..."
-              className="flex-1 resize-none rounded-lg border border-[#333842] bg-[#1E1E1E] p-3 font-mono-code text-xs leading-relaxed text-[#ECEFF4] placeholder-[#5F6B80] outline-none focus:border-sky-400/60"
+              className="flex-1 resize-none rounded-lg border border-[#2C2F36] bg-[#1C1D21] p-3 font-mono-code text-xs leading-relaxed text-[#ECEFF4] placeholder-[#5F6B80] outline-none focus:border-sky-400/60"
             />
 
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={closeForm}
-                className="rounded-md border border-[#333842] px-3 py-1.5 text-xs text-[#94A0B4] hover:text-[#ECEFF4]"
+                className="rounded-md border border-[#2C2F36] px-3 py-1.5 text-xs text-[#94A0B4] hover:text-[#ECEFF4]"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                className="rounded-md bg-sky-400 px-3 py-1.5 text-xs font-semibold text-[#1E1E1E] hover:bg-sky-300"
+                className="rounded-md bg-[#3B82F6] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#2563EB]"
               >
                 Simpan Snippet
               </button>
@@ -206,7 +206,7 @@ export function SnippetsTab({
                 <h3 className="truncate text-sm font-semibold text-[#ECEFF4]">
                   {active.title}
                 </h3>
-                <span className="mt-0.5 inline-block rounded bg-[#1E1E1E] px-1.5 py-0.5 text-[10px] text-sky-300 ring-1 ring-[#333842]">
+                <span className="mt-0.5 inline-block rounded bg-[#1C1D21] px-1.5 py-0.5 text-[10px] text-[#93C5FD] ring-1 ring-[#2C2F36]">
                   #{active.category}
                 </span>
               </div>
@@ -214,7 +214,7 @@ export function SnippetsTab({
                 <button
                   type="button"
                   onClick={() => onCopy(active.content)}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-sky-400 px-2.5 py-1.5 text-xs font-semibold text-[#1E1E1E] transition hover:bg-sky-300"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#3B82F6] px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-[#2563EB]"
                 >
                   <Copy className="h-3.5 w-3.5" />
                   Copy
@@ -222,7 +222,7 @@ export function SnippetsTab({
                 <button
                   type="button"
                   onClick={() => openEditForm(active)}
-                  className="rounded-md border border-[#333842] bg-[#2D3139] p-1.5 text-[#94A0B4] hover:text-[#ECEFF4]"
+                  className="rounded-md border border-[#2C2F36] bg-[#31343C] p-1.5 text-[#94A0B4] hover:text-[#ECEFF4]"
                   title="Edit"
                 >
                   <Pencil className="h-3.5 w-3.5" />
@@ -230,7 +230,7 @@ export function SnippetsTab({
                 <button
                   type="button"
                   onClick={() => onDeleteSnippet(active.id)}
-                  className="rounded-md border border-[#333842] bg-[#2D3139] p-1.5 text-[#94A0B4] hover:border-red-500/40 hover:text-red-400"
+                  className="rounded-md border border-[#2C2F36] bg-[#31343C] p-1.5 text-[#94A0B4] hover:border-red-500/40 hover:text-red-400"
                   title="Hapus"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -238,7 +238,7 @@ export function SnippetsTab({
               </div>
             </div>
 
-            <pre className="mt-3 flex-1 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-[#333842] bg-[#1E1E1E] p-3 font-mono-code text-xs leading-relaxed text-[#ECEFF4]">
+            <pre className="mt-3 flex-1 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-[#2C2F36] bg-[#1C1D21] p-3 font-mono-code text-xs leading-relaxed text-[#ECEFF4]">
               {active.content}
             </pre>
           </>

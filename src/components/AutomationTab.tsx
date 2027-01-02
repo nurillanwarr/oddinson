@@ -154,13 +154,13 @@ export function AutomationTab({
   return (
     <div className="flex h-full flex-col overflow-hidden">
       {/* Sub-mode switcher */}
-      <div className="flex items-center gap-1.5 border-b border-[#333842] bg-[#1E1E1E] px-3 py-2">
+      <div className="flex items-center gap-1.5 border-b border-[#2C2F36] bg-[#1C1D21] px-3 py-2">
         <button
           type="button"
           onClick={() => setMode("packer")}
           className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
             mode === "packer"
-              ? "bg-sky-400/15 text-yellow-300 ring-1 ring-sky-400/30"
+              ? "bg-sky-400/15 text-[#E5E7EB] ring-1 ring-white/15"
               : "text-[#94A0B4] hover:text-[#ECEFF4]"
           }`}
         >
@@ -172,7 +172,7 @@ export function AutomationTab({
           onClick={() => setMode("gitlog")}
           className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
             mode === "gitlog"
-              ? "bg-sky-400/15 text-yellow-300 ring-1 ring-sky-400/30"
+              ? "bg-sky-400/15 text-[#E5E7EB] ring-1 ring-white/15"
               : "text-[#94A0B4] hover:text-[#ECEFF4]"
           }`}
         >
@@ -184,7 +184,7 @@ export function AutomationTab({
           onClick={() => setMode("watcher")}
           className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
             mode === "watcher"
-              ? "bg-sky-400/15 text-yellow-300 ring-1 ring-sky-400/30"
+              ? "bg-sky-400/15 text-[#E5E7EB] ring-1 ring-white/15"
               : "text-[#94A0B4] hover:text-[#ECEFF4]"
           }`}
         >
@@ -199,11 +199,11 @@ export function AutomationTab({
       {/* MODE 1: AI CONTEXT PACKER */}
       {mode === "packer" && (
         <div className="grid flex-1 grid-cols-12 overflow-hidden">
-          <div className="col-span-6 flex flex-col overflow-hidden border-r border-[#333842] p-3">
+          <div className="col-span-6 flex flex-col overflow-hidden border-r border-[#2C2F36] p-3">
             <select
               value={selectedProjectPath}
               onChange={(e) => setSelectedProjectPath(e.target.value)}
-              className="rounded-md border border-[#333842] bg-[#252526] px-2.5 py-1.5 text-xs text-[#ECEFF4] outline-none focus:border-sky-400/60"
+              className="rounded-md border border-[#2C2F36] bg-[#25272D] px-2.5 py-1.5 text-xs text-[#ECEFF4] outline-none focus:border-sky-400/60"
             >
               {projects.map((p) => (
                 <option key={p.path} value={p.path}>
@@ -220,7 +220,7 @@ export function AutomationTab({
                     projectFiles.filter((f) => f.is_modified).map((f) => f.relative_path)
                   )
                 }
-                className="rounded bg-[#2D3139] px-2 py-0.5 text-[10px] text-yellow-300 hover:bg-[#333842]"
+                className="rounded bg-[#31343C] px-2 py-0.5 text-[10px] text-[#E5E7EB] hover:bg-[#2C2F36]"
               >
                 + Git Modified
               </button>
@@ -231,7 +231,7 @@ export function AutomationTab({
                     projectFiles.filter((f) => f.is_doc).map((f) => f.relative_path)
                   )
                 }
-                className="rounded bg-[#2D3139] px-2 py-0.5 text-[10px] text-[#ECEFF4] hover:bg-[#333842]"
+                className="rounded bg-[#31343C] px-2 py-0.5 text-[10px] text-[#ECEFF4] hover:bg-[#2C2F36]"
               >
                 + Docs (.md)
               </button>
@@ -256,14 +256,14 @@ export function AutomationTab({
                     onClick={() => toggleFile(f.relative_path)}
                     className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition ${
                       checked
-                        ? "bg-[#2D3139] ring-1 ring-sky-400/40"
-                        : "hover:bg-[#252526]"
+                        ? "bg-[#31343C] ring-1 ring-white/15"
+                        : "hover:bg-[#25272D]"
                     }`}
                   >
                     <span
                       className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border ${
                         checked
-                          ? "border-sky-400 bg-sky-400 text-[#1E1E1E]"
+                          ? "border-sky-400 bg-sky-400 text-[#1C1D21]"
                           : "border-[#3A4459]"
                       }`}
                     >
@@ -275,12 +275,12 @@ export function AutomationTab({
                     </span>
                     <div className="ml-auto flex shrink-0 items-center gap-1">
                       {f.is_modified && (
-                        <span className="rounded bg-sky-400/20 px-1 text-[9px] font-semibold text-yellow-300">
+                        <span className="rounded bg-sky-400/20 px-1 text-[9px] font-semibold text-[#E5E7EB]">
                           M
                         </span>
                       )}
                       {f.is_doc && (
-                        <span className="rounded bg-sky-500/15 px-1 text-[9px] text-sky-300">
+                        <span className="rounded bg-sky-500/15 px-1 text-[9px] text-[#93C5FD]">
                           DOC
                         </span>
                       )}
@@ -291,7 +291,7 @@ export function AutomationTab({
             </div>
           </div>
 
-          <div className="col-span-6 flex flex-col overflow-hidden bg-[#252526]/60 p-3">
+          <div className="col-span-6 flex flex-col overflow-hidden bg-[#25272D]/60 p-3">
             <label className="text-[11px] font-medium text-[#94A0B4]">
               Instruksi / Pertanyaan untuk AI (opsional)
             </label>
@@ -301,22 +301,22 @@ export function AutomationTab({
               onKeyDown={(e) => e.stopPropagation()}
               rows={3}
               placeholder="Mis. Tolong review arsitektur modul ini dan cari potensi bug..."
-              className="mt-1.5 resize-none rounded-lg border border-[#333842] bg-[#1E1E1E] p-2.5 text-xs text-[#ECEFF4] placeholder-[#5F6B80] outline-none focus:border-sky-400/60"
+              className="mt-1.5 resize-none rounded-lg border border-[#2C2F36] bg-[#1C1D21] p-2.5 text-xs text-[#ECEFF4] placeholder-[#5F6B80] outline-none focus:border-sky-400/60"
             />
 
             <button
               type="button"
               disabled={chosenFiles.length === 0}
               onClick={handlePack}
-              className="mt-2.5 inline-flex items-center justify-center gap-1.5 rounded-lg bg-sky-400 px-3 py-2 text-xs font-semibold text-[#1E1E1E] transition hover:bg-sky-300 disabled:opacity-40"
+              className="mt-2.5 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#3B82F6] px-3 py-2 text-xs font-medium text-white transition hover:bg-[#2563EB] disabled:opacity-40"
             >
               <Copy className="h-3.5 w-3.5" />
               Pack & Copy {chosenFiles.length} File ke Clipboard
             </button>
 
             {packedResult ? (
-              <div className="mt-3 flex flex-1 flex-col overflow-hidden rounded-lg border border-[#333842] bg-[#1E1E1E]">
-                <div className="flex items-center justify-between border-b border-[#333842] px-2.5 py-1.5 font-mono-code text-[10px] text-emerald-400">
+              <div className="mt-3 flex flex-1 flex-col overflow-hidden rounded-lg border border-[#2C2F36] bg-[#1C1D21]">
+                <div className="flex items-center justify-between border-b border-[#2C2F36] px-2.5 py-1.5 font-mono-code text-[10px] text-emerald-400">
                   <span>
                     ✓ {packedResult.file_count} file · ~{packedResult.estimated_tokens} token
                   </span>
@@ -328,7 +328,7 @@ export function AutomationTab({
                 </pre>
               </div>
             ) : (
-              <div className="mt-3 flex flex-1 items-center justify-center rounded-lg border border-dashed border-[#333842] p-4 text-center text-xs text-[#5F6B80]">
+              <div className="mt-3 flex flex-1 items-center justify-center rounded-lg border border-dashed border-[#2C2F36] p-4 text-center text-xs text-[#5F6B80]">
                 Pilih beberapa file di kiri lalu klik Pack & Copy untuk menghasilkan paket konteks Markdown siap tempel ke AI.
               </div>
             )}
@@ -346,7 +346,7 @@ export function AutomationTab({
                 setGitScopePath(e.target.value);
                 handleGenerateGitLog(gitDays, e.target.value);
               }}
-              className="rounded-md border border-[#333842] bg-[#252526] px-2.5 py-1.5 text-xs text-[#ECEFF4] outline-none"
+              className="rounded-md border border-[#2C2F36] bg-[#25272D] px-2.5 py-1.5 text-xs text-[#ECEFF4] outline-none"
             >
               <option value="">Semua Proyek Workspace</option>
               {projects
@@ -358,7 +358,7 @@ export function AutomationTab({
                 ))}
             </select>
 
-            <div className="flex items-center gap-1 rounded-md border border-[#333842] bg-[#252526] p-0.5">
+            <div className="flex items-center gap-1 rounded-md border border-[#2C2F36] bg-[#25272D] p-0.5">
               {[
                 { label: "Hari ini", days: 1 },
                 { label: "7 Hari", days: 7 },
@@ -373,7 +373,7 @@ export function AutomationTab({
                   }}
                   className={`rounded px-2 py-1 text-[11px] font-medium transition ${
                     gitDays === opt.days
-                      ? "bg-sky-400 text-[#1E1E1E]"
+                      ? "bg-sky-400 text-[#1C1D21]"
                       : "text-[#94A0B4] hover:text-[#ECEFF4]"
                   }`}
                 >
@@ -389,7 +389,7 @@ export function AutomationTab({
                   await api.copyToClipboard(gitReport.markdown);
                   onToast("Laporan progres Git disalin ke clipboard");
                 }}
-                className="ml-auto inline-flex items-center gap-1.5 rounded-md bg-sky-400 px-3 py-1.5 text-xs font-semibold text-[#1E1E1E] hover:bg-sky-300"
+                className="ml-auto inline-flex items-center gap-1.5 rounded-md bg-[#3B82F6] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#2563EB]"
               >
                 <Copy className="h-3.5 w-3.5" />
                 Copy Markdown
@@ -397,9 +397,9 @@ export function AutomationTab({
             )}
           </div>
 
-          <div className="mt-3 flex flex-1 flex-col overflow-hidden rounded-lg border border-[#333842] bg-[#1E1E1E]">
+          <div className="mt-3 flex flex-1 flex-col overflow-hidden rounded-lg border border-[#2C2F36] bg-[#1C1D21]">
             {gitReport && (
-              <div className="border-b border-[#333842] px-3 py-1.5 font-mono-code text-[10px] text-[#94A0B4]">
+              <div className="border-b border-[#2C2F36] px-3 py-1.5 font-mono-code text-[10px] text-[#94A0B4]">
                 {gitReport.total_commits} commit terdeteksi di {gitReport.project_count} proyek
               </div>
             )}
@@ -413,7 +413,7 @@ export function AutomationTab({
       {/* MODE 3: SMART FOLDER WATCHER */}
       {mode === "watcher" && (
         <div className="grid flex-1 grid-cols-12 overflow-hidden">
-          <div className="col-span-7 flex flex-col overflow-hidden border-r border-[#333842] p-3">
+          <div className="col-span-7 flex flex-col overflow-hidden border-r border-[#2C2F36] p-3">
             <p className="text-xs font-medium text-[#ECEFF4]">
               Pantau Folder Otomatis (Opt-in)
             </p>
@@ -431,12 +431,12 @@ export function AutomationTab({
                   if (e.key === "Enter") handleAddRule();
                 }}
                 placeholder="Contoh: E:\Coding\SmartWealthAI\foto referensi"
-                className="flex-1 rounded-md border border-[#333842] bg-[#1E1E1E] px-2.5 py-1.5 font-mono-code text-[11px] text-[#ECEFF4] placeholder-[#5F6B80] outline-none focus:border-sky-400/60"
+                className="flex-1 rounded-md border border-[#2C2F36] bg-[#1C1D21] px-2.5 py-1.5 font-mono-code text-[11px] text-[#ECEFF4] placeholder-[#5F6B80] outline-none focus:border-sky-400/60"
               />
               <button
                 type="button"
                 onClick={handleAddRule}
-                className="inline-flex items-center gap-1 rounded-md bg-sky-400 px-2.5 py-1.5 text-xs font-semibold text-[#1E1E1E] hover:bg-sky-300"
+                className="inline-flex items-center gap-1 rounded-md bg-sky-400 px-2.5 py-1.5 text-xs font-semibold text-[#1C1D21] hover:bg-sky-300"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Pantau
@@ -466,14 +466,14 @@ export function AutomationTab({
 
             <div className="mt-3 flex-1 space-y-2 overflow-y-auto">
               {rules.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-[#333842] py-8 text-center text-xs text-[#5F6B80]">
+                <div className="rounded-lg border border-dashed border-[#2C2F36] py-8 text-center text-xs text-[#5F6B80]">
                   Belum ada folder yang dipantau.
                 </div>
               ) : (
                 rules.map((r) => (
                   <div
                     key={r.id}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-[#333842] bg-[#252526] px-3 py-2"
+                    className="flex items-center justify-between gap-2 rounded-lg border border-[#2C2F36] bg-[#25272D] px-3 py-2"
                   >
                     <div className="min-w-0">
                       <p className="truncate font-mono-code text-[11px] text-[#ECEFF4]">
@@ -504,7 +504,7 @@ export function AutomationTab({
                         className={`rounded px-2 py-0.5 text-[10px] font-semibold ${
                           r.enabled
                             ? "bg-emerald-500/20 text-emerald-400"
-                            : "bg-[#2D3139] text-[#5F6B80]"
+                            : "bg-[#31343C] text-[#5F6B80]"
                         }`}
                       >
                         {r.enabled ? "ON" : "OFF"}
@@ -526,7 +526,7 @@ export function AutomationTab({
             </div>
           </div>
 
-          <div className="col-span-5 flex flex-col overflow-hidden bg-[#252526]/60 p-3">
+          <div className="col-span-5 flex flex-col overflow-hidden bg-[#25272D]/60 p-3">
             <h4 className="text-xs font-medium text-[#94A0B4]">
               Aktivitas Otomatis Terbaru
             </h4>
@@ -539,12 +539,12 @@ export function AutomationTab({
                 activities.map((a, idx) => (
                   <div
                     key={`${a.timestamp}-${idx}`}
-                    className="rounded-md border border-[#333842] bg-[#1E1E1E] px-2.5 py-1.5"
+                    className="rounded-md border border-[#2C2F36] bg-[#1C1D21] px-2.5 py-1.5"
                   >
                     <p className="truncate font-mono-code text-[11px] text-[#ECEFF4]">
                       {a.file_name}
                     </p>
-                    <p className="mt-0.5 text-[10px] text-yellow-300">
+                    <p className="mt-0.5 text-[10px] text-[#E5E7EB]">
                       {a.action}
                     </p>
                   </div>

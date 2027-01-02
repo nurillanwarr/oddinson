@@ -145,16 +145,16 @@ export function ShelfApp() {
     setAnimState("out");
     window.setTimeout(() => {
       api.hideShelfWindow();
-    }, 135);
+    }, 160);
   }, []);
 
-  // Auto-adjust window height cleanly per tab (compact 252px on Files, 388px on Timer/Notes)
+  // Auto-adjust window height cleanly per tab (compact 214px on Files, 304px on Timer/Notes)
   useEffect(() => {
     const hasModal = Boolean(preview || paletteModal || ocrModal);
     const targetHeight =
-      hasModal || activeTab !== "files" ? 388 : selectedIds.length > 0 ? 276 : 244;
+      hasModal || activeTab !== "files" ? 310 : selectedIds.length > 0 ? 250 : 214;
     getCurrentWindow()
-      .setSize(new LogicalSize(670, targetHeight))
+      .setSize(new LogicalSize(610, targetHeight))
       .catch(() => {});
   }, [activeTab, selectedIds.length, preview, paletteModal, ocrModal]);
 
@@ -516,7 +516,7 @@ export function ShelfApp() {
           const updated = await api.addShelfImageUrl(url);
           setItems(updated);
           setActiveTab("files");
-          showToast("Image caught ⚡");
+          showToast("Image saved");
         } catch (err) {
           showToast(String(err));
         } finally {
@@ -635,8 +635,8 @@ export function ShelfApp() {
               <button
                 type="button"
                 onClick={handlePaste}
-                className="rounded-lg bg-white/5 p-1.5 text-[#9AA4B2] transition hover:bg-white/10 hover:text-yellow-300"
-                title="Paste image/file (Ctrl+V)"
+                className="rounded-lg bg-white/5 p-1.5 text-[#9AA4B2] transition hover:bg-white/10 hover:text-[#E5E7EB]"
+                title="Paste (Ctrl+V)"
               >
                 <ClipboardPaste className="h-3.5 w-3.5" />
               </button>
@@ -682,15 +682,11 @@ export function ShelfApp() {
         <>
           <div className="relative flex-1 overflow-x-auto overflow-y-hidden p-3">
             {sortedItems.length === 0 ? (
-              <div className="flex h-full items-center justify-center gap-3 rounded-xl border border-dashed border-white/12 bg-white/[0.02] px-4 text-center">
-                <Upload className="h-4 w-4 text-sky-400" />
-                <p className="text-xs text-[#9AA4B2]">
-                  Drop files onto Thor or here, or press{" "}
-                  <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono-code text-[10px] text-[#ECEFF4]">
-                    Ctrl+V
-                  </kbd>{" "}
-                  to paste.
-                </p>
+              <div className="flex h-full items-center justify-center gap-2 rounded-xl border border-dashed border-white/[0.08] bg-white/[0.02] px-4">
+                <Upload className="h-4 w-4 text-[#606570]" />
+                <span className="text-xs text-[#606570]">
+                  Drop files or Ctrl+V
+                </span>
               </div>
             ) : viewMode === "strip" ? (
               <div className="flex h-full items-center gap-2.5">
@@ -820,7 +816,7 @@ export function ShelfApp() {
               <button
                 type="button"
                 onClick={handleCopyFiles}
-                className="inline-flex items-center gap-1.5 rounded-md bg-sky-400 px-2.5 py-1 text-[11px] font-semibold text-[#181A1F] transition hover:bg-sky-300"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#3B82F6] px-2.5 py-1 text-[11px] font-medium text-white transition hover:bg-[#2563EB]"
               >
                 <Copy className="h-3 w-3" />
                 Copy {selectedItems.length} file{selectedItems.length > 1 ? "s" : ""}
@@ -974,7 +970,7 @@ export function ShelfApp() {
             onPopOutSticky={async (noteId) => {
               try {
                 await api.openStickyNote(noteId);
-                showToast("Sticky note pinned to desktop ⚡");
+                showToast("Sticky note opened");
               } catch (err) {
                 showToast(String(err));
               }

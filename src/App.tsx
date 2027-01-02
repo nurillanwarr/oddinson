@@ -250,22 +250,22 @@ export function App() {
   const runningCount = projects.filter((p) => p.is_running).length;
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden rounded-2xl border border-[#333842] bg-[#1E1E1E] shadow-2xl">
+    <div className="flex h-screen w-screen flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#1C1D21] shadow-2xl">
       {/* Top Drag + Search Bar */}
       <div
         data-tauri-drag-region
-        className="flex items-center gap-3 border-b border-[#333842] px-4 py-3"
+        className="flex items-center gap-2.5 border-b border-white/[0.07] px-3.5 py-2.5"
       >
         <div
           data-tauri-drag-region
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-sky-400/35 bg-[#252526]"
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/[0.06]"
           title="Oddinson"
         >
-          <PixelMjolnirIcon size={18} />
+          <PixelMjolnirIcon size={16} />
         </div>
 
         <div className="flex flex-1 items-center gap-2">
-          <Search className="h-4 w-4 text-[#5F6B80]" />
+          <Search className="h-3.5 w-3.5 text-[#606570]" />
           <input
             ref={searchRef}
             type="text"
@@ -273,38 +273,38 @@ export function App() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               activeTab === "projects"
-                ? "Cari proyek, stack, branch Git, atau catatan..."
+                ? "Search projects..."
                 : activeTab === "clipboard"
-                ? "Cari di riwayat clipboard..."
-                : "Cari snippet atau prompt..."
+                ? "Search clipboard..."
+                : "Search..."
             }
-            className="w-full bg-transparent text-sm text-[#ECEFF4] placeholder-[#5F6B80] outline-none"
+            className="w-full bg-transparent text-[13px] text-[#E5E7EB] placeholder-[#606570] outline-none"
           />
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => api.openShelfAbovePet()}
-            className="inline-flex items-center gap-1 rounded-md border border-sky-400/30 bg-sky-400/10 px-2 py-1 text-[11px] font-medium text-yellow-300 transition hover:bg-sky-400/20"
-            title="Buka Floating Drop Shelf (Alt+Q)"
+            className="inline-flex items-center gap-1 rounded-md bg-white/[0.06] px-2 py-1 text-[11px] font-medium text-[#E5E7EB] transition hover:bg-white/[0.11]"
+            title="Open Tray (Alt+Q)"
           >
-            <Layers className="h-3.5 w-3.5" />
-            Shelf
+            <Layers className="h-3 w-3 text-[#8B909A]" />
+            Tray
           </button>
           <button
             type="button"
             onClick={loadAll}
-            className="rounded-md p-1.5 text-[#94A0B4] transition hover:bg-[#2D3139] hover:text-[#ECEFF4]"
-            title="Scan ulang (Ctrl+R)"
+            className="rounded-md p-1.5 text-[#8B909A] transition hover:bg-white/[0.06] hover:text-[#E5E7EB]"
+            title="Refresh (Ctrl+R)"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
           </button>
           <button
             type="button"
             onClick={() => setIsSettingsOpen(true)}
-            className="rounded-md p-1.5 text-[#94A0B4] transition hover:bg-[#2D3139] hover:text-[#ECEFF4]"
-            title="Pengaturan Workspace"
+            className="rounded-md p-1.5 text-[#8B909A] transition hover:bg-white/[0.06] hover:text-[#E5E7EB]"
+            title="Settings"
           >
             <Settings className="h-3.5 w-3.5" />
           </button>
@@ -312,20 +312,20 @@ export function App() {
       </div>
 
       {/* Tab Navigation */}
-      <div className="flex items-center justify-between border-b border-[#333842] bg-[#252526]/70 px-3 py-1.5">
-        <div className="flex items-center gap-1">
+      <div className="flex items-center justify-between border-b border-white/[0.07] px-3 py-1.5">
+        <div className="flex items-center gap-0.5 rounded-lg bg-white/[0.04] p-0.5">
           <button
             type="button"
             onClick={() => setActiveTab("projects")}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11.5px] font-medium transition ${
               activeTab === "projects"
-                ? "bg-[#2D3139] text-sky-300 ring-1 ring-sky-400/30"
-                : "text-[#94A0B4] hover:text-[#ECEFF4]"
+                ? "bg-white/[0.11] text-[#E5E7EB]"
+                : "text-[#8B909A] hover:text-[#E5E7EB]"
             }`}
           >
             <FolderGit2 className="h-3.5 w-3.5" />
             Projects
-            <span className="font-mono-code text-[10px] text-[#5F6B80]">
+            <span className="font-mono-code text-[10px] text-[#606570]">
               {projects.length}
             </span>
           </button>
@@ -333,15 +333,15 @@ export function App() {
           <button
             type="button"
             onClick={() => setActiveTab("clipboard")}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11.5px] font-medium transition ${
               activeTab === "clipboard"
-                ? "bg-[#2D3139] text-sky-300 ring-1 ring-sky-400/30"
-                : "text-[#94A0B4] hover:text-[#ECEFF4]"
+                ? "bg-white/[0.11] text-[#E5E7EB]"
+                : "text-[#8B909A] hover:text-[#E5E7EB]"
             }`}
           >
             <ClipboardList className="h-3.5 w-3.5" />
             Clipboard
-            <span className="font-mono-code text-[10px] text-[#5F6B80]">
+            <span className="font-mono-code text-[10px] text-[#606570]">
               {clipboardItems.length}
             </span>
           </button>
@@ -349,15 +349,15 @@ export function App() {
           <button
             type="button"
             onClick={() => setActiveTab("snippets")}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11.5px] font-medium transition ${
               activeTab === "snippets"
-                ? "bg-[#2D3139] text-sky-300 ring-1 ring-sky-400/30"
-                : "text-[#94A0B4] hover:text-[#ECEFF4]"
+                ? "bg-white/[0.11] text-[#E5E7EB]"
+                : "text-[#8B909A] hover:text-[#E5E7EB]"
             }`}
           >
             <Bookmark className="h-3.5 w-3.5" />
             Snippets
-            <span className="font-mono-code text-[10px] text-[#5F6B80]">
+            <span className="font-mono-code text-[10px] text-[#606570]">
               {snippets.length}
             </span>
           </button>
@@ -365,14 +365,14 @@ export function App() {
           <button
             type="button"
             onClick={() => setActiveTab("automation")}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11.5px] font-medium transition ${
               activeTab === "automation"
-                ? "bg-[#2D3139] text-sky-300 ring-1 ring-sky-400/30"
-                : "text-[#94A0B4] hover:text-[#ECEFF4]"
+                ? "bg-white/[0.11] text-[#E5E7EB]"
+                : "text-[#8B909A] hover:text-[#E5E7EB]"
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
-            AI & Auto
+            Context
           </button>
         </div>
 
@@ -380,11 +380,11 @@ export function App() {
           {runningCount > 0 && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2 py-0.5 text-emerald-400">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              {runningCount} server aktif
+              {runningCount} running
             </span>
           )}
           {toast && (
-            <span className="rounded bg-sky-400/15 px-2 py-0.5 text-yellow-300">
+            <span className="rounded bg-white/[0.08] px-2 py-0.5 text-[#E5E7EB]">
               {toast}
             </span>
           )}
@@ -498,17 +498,6 @@ export function App() {
             onToast={showToast}
           />
         )}
-      </div>
-
-      {/* Footer Keyboard Hints */}
-      <div className="flex items-center justify-between border-t border-[#333842] bg-[#1E1E1E] px-4 py-1.5 font-mono-code text-[10px] text-[#5F6B80]">
-        <div className="flex items-center gap-3">
-          <span>↑↓ navigasi</span>
-          <span>Enter {activeTab === "projects" ? "buka VS Code" : "copy"}</span>
-          <span>Ctrl+1..4 tab</span>
-          <span>Esc sembunyi</span>
-        </div>
-        <span>ODDINSON v1.0 · Alt+Space · Shelf Alt+Q</span>
       </div>
 
       {isSettingsOpen && (

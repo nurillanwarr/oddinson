@@ -414,6 +414,7 @@ pub fn hide_shelf_window(app: AppHandle) {
     if let Some(win) = app.get_webview_window("shelf") {
         let _ = win.hide();
     }
+    let _ = app.emit("shelf-visibility", false);
 }
 
 #[tauri::command]
@@ -992,6 +993,7 @@ pub fn open_shelf_above_pet(app: AppHandle) {
             position_window_above_pet(&app, "shelf");
             let _ = shelf.show();
             let _ = shelf.set_focus();
+            let _ = app.emit("shelf-visibility", true);
             let _ = app.emit("shelf-animate-in", ());
         }
     }
@@ -1003,10 +1005,12 @@ pub fn open_pet_menu(app: AppHandle) {
         let visible = menu.is_visible().unwrap_or(false);
         if visible {
             let _ = menu.hide();
+            let _ = app.emit("shelf-visibility", false);
         } else {
             position_window_above_pet(&app, "pet-menu");
             let _ = menu.show();
             let _ = menu.set_focus();
+            let _ = app.emit("shelf-visibility", true);
             let _ = app.emit("pet-menu-opened", ());
         }
     }
@@ -1016,6 +1020,13 @@ pub fn open_pet_menu(app: AppHandle) {
 pub fn hide_pet_menu(app: AppHandle) {
     if let Some(menu) = app.get_webview_window("pet-menu") {
         let _ = menu.hide();
+    }
+    let shelf_open = app
+        .get_webview_window("shelf")
+        .and_then(|w| w.is_visible().ok())
+        .unwrap_or(false);
+    if !shelf_open {
+        let _ = app.emit("shelf-visibility", false);
     }
 }
 
