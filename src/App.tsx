@@ -153,7 +153,7 @@ export function App() {
   const handleCopy = useCallback(
     async (text: string) => {
       await api.copyToClipboard(text);
-      showToast("Disalin ke clipboard");
+      showToast("Copied");
     },
     [showToast]
   );
@@ -401,7 +401,7 @@ export function App() {
             logsByPath={logsByPath}
             onOpenVsCode={(path) => {
               api.openInVsCode(path);
-              showToast("Membuka di VS Code");
+              showToast("Opening in VS Code");
             }}
             onOpenExplorer={(path) => api.openInExplorer(path)}
             onOpenTerminal={(path) => api.openInTerminal(path)}
@@ -409,14 +409,14 @@ export function App() {
               try {
                 setLogsByPath((prev) => ({ ...prev, [path]: [] }));
                 await api.startDevServer(path, command);
-                showToast("Dev server dijalankan");
+                showToast("Server started");
               } catch (err) {
                 showToast(String(err));
               }
             }}
             onStopServer={async (path) => {
               await api.stopDevServer(path);
-              showToast("Dev server dihentikan");
+              showToast("Server stopped");
             }}
             onSaveNote={async (path, note) => {
               await api.saveProjectNote(path, note);
@@ -430,7 +430,7 @@ export function App() {
                 if (picked) {
                   await api.addPinnedFolder(picked);
                   await loadAll();
-                  showToast("Folder ditambahkan ke Oddinson");
+                  showToast("Folder pinned");
                 }
               } catch (err) {
                 showToast(String(err));
@@ -439,7 +439,7 @@ export function App() {
             onRemovePinnedFolder={async (path) => {
               await api.removePinnedFolder(path);
               await loadAll();
-              showToast("Folder dihapus dari pin");
+              showToast("Folder unpinned");
             }}
           />
         )}
@@ -461,7 +461,7 @@ export function App() {
             onClearUnpinned={async () => {
               const updated = await api.clearUnpinnedClipboard();
               setClipboardItems(updated);
-              showToast("Riwayat non-pin dibersihkan");
+              showToast("Cleared unpinned");
             }}
             onPromoteToSnippet={(content) => {
               setDraftSnippetContent(content);
@@ -479,12 +479,12 @@ export function App() {
             onSaveSnippet={async (payload) => {
               const updated = await api.upsertSnippet(payload);
               setSnippets(updated);
-              showToast("Snippet tersimpan");
+              showToast("Snippet saved");
             }}
             onDeleteSnippet={async (id) => {
               const updated = await api.deleteSnippet(id);
               setSnippets(updated);
-              showToast("Snippet dihapus");
+              showToast("Snippet deleted");
             }}
             draftContent={draftSnippetContent}
             onClearDraft={() => setDraftSnippetContent(null)}
@@ -507,9 +507,8 @@ export function App() {
           onSave={async (roots) => {
             const updated = await api.saveWorkspaceRoots(roots);
             setWorkspaceRoots(updated.workspace_roots);
-            setIsSettingsOpen(false);
             await loadAll();
-            showToast("Workspace diperbarui");
+            showToast("Folders updated");
           }}
         />
       )}

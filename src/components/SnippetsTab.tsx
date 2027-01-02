@@ -83,24 +83,24 @@ export function SnippetsTab({
     <div className="grid h-full grid-cols-12 overflow-hidden">
       {/* Left list */}
       <div className="col-span-5 flex flex-col overflow-hidden border-r border-[#2C2F36]">
-        <div className="flex items-center justify-between border-b border-[#2C2F36] px-3 py-1.5">
-          <span className="text-[11px] text-[#5F6B80]">
-            {snippets.length} snippet
+        <div className="flex items-center justify-between border-b border-white/[0.07] px-3 py-1.5">
+          <span className="text-[11px] text-[#606570]">
+            {snippets.length} snippets
           </span>
           <button
             type="button"
             onClick={openNewForm}
-            className="inline-flex items-center gap-1 rounded bg-sky-400/15 px-2 py-0.5 text-[11px] font-medium text-[#E5E7EB] transition hover:bg-sky-400/25"
+            className="inline-flex items-center gap-1 rounded-md bg-white/[0.06] px-2 py-0.5 text-[11px] text-[#E5E7EB] transition hover:bg-white/[0.12]"
           >
             <Plus className="h-3 w-3" />
-            Baru
+            New
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-2">
           {snippets.length === 0 ? (
-            <div className="py-10 text-center text-xs text-[#5F6B80]">
-              Belum ada snippet yang cocok.
+            <div className="py-10 text-center text-xs text-[#606570]">
+              No matching snippets.
             </div>
           ) : (
             snippets.map((item, idx) => {
@@ -143,13 +143,13 @@ export function SnippetsTab({
         {isFormOpen ? (
           <form onSubmit={handleSubmit} className="flex h-full flex-col gap-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-[#ECEFF4]">
-                {editingId ? "Edit Snippet" : "Snippet Baru"}
+              <h3 className="text-sm font-semibold text-[#E5E7EB]">
+                {editingId ? "Edit snippet" : "New snippet"}
               </h3>
               <button
                 type="button"
                 onClick={closeForm}
-                className="text-[#5F6B80] hover:text-[#ECEFF4]"
+                className="text-[#606570] hover:text-[#E5E7EB]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -161,8 +161,8 @@ export function SnippetsTab({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 onKeyDown={(e) => e.stopPropagation()}
-                placeholder="Judul snippet..."
-                className="col-span-2 rounded-md border border-[#2C2F36] bg-[#1C1D21] px-2.5 py-1.5 text-xs text-[#ECEFF4] placeholder-[#5F6B80] outline-none focus:border-sky-400/60"
+                placeholder="Title"
+                className="col-span-2 rounded-md bg-[#1C1D21] px-2.5 py-1.5 text-xs text-[#E5E7EB] placeholder-[#606570] outline-none ring-1 ring-white/[0.07]"
                 autoFocus
               />
               <input
@@ -170,8 +170,8 @@ export function SnippetsTab({
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 onKeyDown={(e) => e.stopPropagation()}
-                placeholder="Tag (git/prompt)"
-                className="rounded-md border border-[#2C2F36] bg-[#1C1D21] px-2.5 py-1.5 text-xs text-[#ECEFF4] placeholder-[#5F6B80] outline-none focus:border-sky-400/60"
+                placeholder="Tag"
+                className="rounded-md bg-[#1C1D21] px-2.5 py-1.5 text-xs text-[#E5E7EB] placeholder-[#606570] outline-none ring-1 ring-white/[0.07]"
               />
             </div>
 
@@ -179,23 +179,23 @@ export function SnippetsTab({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               onKeyDown={(e) => e.stopPropagation()}
-              placeholder="Tulis prompt AI, perintah terminal, atau potongan kode..."
-              className="flex-1 resize-none rounded-lg border border-[#2C2F36] bg-[#1C1D21] p-3 font-mono-code text-xs leading-relaxed text-[#ECEFF4] placeholder-[#5F6B80] outline-none focus:border-sky-400/60"
+              placeholder="Prompt, command, or code snippet..."
+              className="flex-1 resize-none rounded-lg bg-[#1C1D21] p-3 font-mono-code text-xs leading-relaxed text-[#E5E7EB] placeholder-[#606570] outline-none ring-1 ring-white/[0.07]"
             />
 
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={closeForm}
-                className="rounded-md border border-[#2C2F36] px-3 py-1.5 text-xs text-[#94A0B4] hover:text-[#ECEFF4]"
+                className="rounded-md bg-white/[0.06] px-3 py-1.5 text-xs text-[#8B909A] hover:text-[#E5E7EB]"
               >
-                Batal
+                Cancel
               </button>
               <button
                 type="submit"
                 className="rounded-md bg-[#3B82F6] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#2563EB]"
               >
-                Simpan Snippet
+                Save
               </button>
             </div>
           </form>

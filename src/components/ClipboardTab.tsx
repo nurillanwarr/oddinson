@@ -34,9 +34,8 @@ export function ClipboardTab({
 
   if (items.length === 0) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-1 text-center text-sm text-[#5F6B80]">
-        <p>Riwayat clipboard masih kosong.</p>
-        <p className="text-xs">Salin teks apa saja di Windows — Oddinson otomatis mencatatnya.</p>
+      <div className="flex h-full items-center justify-center text-xs text-[#606570]">
+        Clipboard history is empty.
       </div>
     );
   }
@@ -44,15 +43,15 @@ export function ClipboardTab({
   return (
     <div className="grid h-full grid-cols-12 overflow-hidden">
       {/* Left list */}
-      <div className="col-span-5 flex flex-col overflow-hidden border-r border-[#2C2F36]">
-        <div className="flex items-center justify-between border-b border-[#2C2F36] px-3 py-1.5 text-[11px] text-[#5F6B80]">
-          <span>{items.length} item tersimpan</span>
+      <div className="col-span-5 flex flex-col overflow-hidden border-r border-white/[0.07]">
+        <div className="flex items-center justify-between border-b border-white/[0.07] px-3 py-1.5 text-[11px] text-[#606570]">
+          <span>{items.length} items</span>
           <button
             type="button"
             onClick={onClearUnpinned}
-            className="text-[#94A0B4] transition hover:text-red-400"
+            className="text-[#8B909A] transition hover:text-red-400"
           >
-            Bersihkan non-pin
+            Clear unpinned
           </button>
         </div>
 
@@ -80,8 +79,8 @@ export function ClipboardTab({
                     <Pin className="h-3 w-3 shrink-0 fill-sky-300 text-[#93C5FD]" />
                   )}
                 </div>
-                <div className="mt-1 flex items-center justify-between text-[10px] text-[#5F6B80]">
-                  <span>{item.content.length} karakter</span>
+                <div className="mt-1 flex items-center justify-between text-[10px] text-[#606570]">
+                  <span>{item.content.length} chars</span>
                   <span>{formatTime(item.created_at)}</span>
                 </div>
               </button>

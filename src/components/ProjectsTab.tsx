@@ -65,8 +65,8 @@ export function ProjectsTab({
 
   if (projects.length === 0) {
     return (
-      <div className="flex h-full items-center justify-center text-sm text-[#5F6B80]">
-        Tidak ada proyek yang cocok dengan pencarian.
+      <div className="flex h-full items-center justify-center text-xs text-[#606570]">
+        No matching projects.
       </div>
     );
   }
@@ -76,19 +76,19 @@ export function ProjectsTab({
   return (
     <div className="grid h-full grid-cols-12 overflow-hidden">
       {/* Left list */}
-      <div className="col-span-5 flex flex-col overflow-hidden border-r border-[#2C2F36]">
-        <div className="flex items-center justify-between border-b border-[#2C2F36] px-3 py-1.5">
-          <span className="text-[11px] text-[#5F6B80]">
-            {projects.length} folder / proyek
+      <div className="col-span-5 flex flex-col overflow-hidden border-r border-white/[0.07]">
+        <div className="flex items-center justify-between border-b border-white/[0.07] px-3 py-1.5">
+          <span className="text-[11px] text-[#606570]">
+            {projects.length} {projects.length === 1 ? "folder" : "folders"}
           </span>
           <button
             type="button"
             onClick={onAddFolder}
-            className="inline-flex items-center gap-1 rounded bg-sky-400/15 px-2 py-0.5 text-[11px] font-medium text-[#93C5FD] transition hover:bg-sky-400/25"
-            title="Tambah folder mana saja dari PC-mu"
+            className="inline-flex items-center gap-1 rounded-md bg-white/[0.06] px-2 py-0.5 text-[11px] text-[#E5E7EB] transition hover:bg-white/[0.12]"
+            title="Pin any folder from your PC"
           >
-            <FolderPlus className="h-3 w-3" />
-            Tambah Folder
+            <FolderPlus className="h-3 w-3 text-[#8B909A]" />
+            Add folder
           </button>
         </div>
 
@@ -186,13 +186,13 @@ export function ProjectsTab({
                 </span>
                 <span className="text-[11px]">
                   {active.git_dirty_count > 0
-                    ? `${active.git_dirty_count} perubahan belum di-commit`
-                    : "Working tree bersih"}
+                    ? `${active.git_dirty_count} uncommitted`
+                    : "Clean"}
                 </span>
               </div>
               {active.last_commit && (
-                <p className="mt-1 truncate text-[11px] text-[#5F6B80]">
-                  Last commit: <span className="text-[#94A0B4]">{active.last_commit}</span>
+                <p className="mt-1 truncate text-[11px] text-[#606570]">
+                  Last commit: <span className="text-[#8B909A]">{active.last_commit}</span>
                 </p>
               )}
             </div>
@@ -203,7 +203,7 @@ export function ProjectsTab({
             <button
               type="button"
               onClick={() => onOpenVsCode(active.path)}
-              className="flex items-center justify-center gap-1.5 rounded-lg bg-[#3B82F6] px-3 py-2 text-xs font-medium text-white transition hover:bg-[#2563EB]"
+              className="flex items-center justify-center gap-1.5 rounded-lg bg-[#3B82F6] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#2563EB]"
             >
               <Code2 className="h-3.5 w-3.5" />
               VS Code
@@ -211,7 +211,7 @@ export function ProjectsTab({
             <button
               type="button"
               onClick={() => onOpenExplorer(active.path)}
-              className="flex items-center justify-center gap-1.5 rounded-lg border border-[#2C2F36] bg-[#31343C] px-3 py-2 text-xs font-medium text-[#ECEFF4] transition hover:border-[#3A4459]"
+              className="flex items-center justify-center gap-1.5 rounded-lg bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-[#E5E7EB] transition hover:bg-white/[0.11]"
             >
               <FolderOpen className="h-3.5 w-3.5" />
               Explorer
@@ -219,7 +219,7 @@ export function ProjectsTab({
             <button
               type="button"
               onClick={() => onOpenTerminal(active.path)}
-              className="flex items-center justify-center gap-1.5 rounded-lg border border-[#2C2F36] bg-[#31343C] px-3 py-2 text-xs font-medium text-[#ECEFF4] transition hover:border-[#3A4459]"
+              className="flex items-center justify-center gap-1.5 rounded-lg bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-[#E5E7EB] transition hover:bg-white/[0.11]"
             >
               <Terminal className="h-3.5 w-3.5" />
               Terminal
@@ -229,13 +229,13 @@ export function ProjectsTab({
           {/* Quick Note */}
           <div className="mt-3">
             <div className="mb-1 flex items-center justify-between">
-              <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#94A0B4]">
-                <StickyNote className="h-3 w-3 text-[#93C5FD]" />
-                Catatan terakhir sampai mana
+              <label className="inline-flex items-center gap-1.5 text-[11px] text-[#8B909A]">
+                <StickyNote className="h-3 w-3" />
+                Note
               </label>
               {noteSaved && (
                 <span className="inline-flex items-center gap-1 text-[10px] text-emerald-400">
-                  <Check className="h-3 w-3" /> Tersimpan
+                  <Check className="h-3 w-3" /> Saved
                 </span>
               )}
             </div>
@@ -251,22 +251,22 @@ export function ProjectsTab({
                     handleSaveNote();
                   }
                 }}
-                placeholder="Mis. lanjut integrasi auth & perbaiki bug sidebar..."
-                className="w-full rounded-md border border-[#2C2F36] bg-[#1C1D21] px-2.5 py-1.5 text-xs text-[#ECEFF4] placeholder-[#5F6B80] outline-none focus:border-sky-400/60"
+                placeholder="Where I left off..."
+                className="w-full rounded-md bg-[#1C1D21] px-2.5 py-1.5 text-xs text-[#E5E7EB] placeholder-[#606570] outline-none ring-1 ring-white/[0.07] focus:ring-white/20"
               />
             </div>
           </div>
 
           {/* Dev Server Runner */}
-          <div className="mt-3 flex flex-1 flex-col overflow-hidden rounded-lg border border-[#2C2F36] bg-[#1C1D21]">
-            <div className="flex items-center gap-2 border-b border-[#2C2F36] px-2.5 py-1.5">
+          <div className="mt-3 flex flex-1 flex-col overflow-hidden rounded-lg border border-white/[0.07] bg-[#1C1D21]">
+            <div className="flex items-center gap-2 border-b border-white/[0.07] px-2.5 py-1.5">
               <input
                 type="text"
                 value={commandInput}
                 onChange={(e) => setCommandInput(e.target.value)}
                 onKeyDown={(e) => e.stopPropagation()}
-                placeholder="Perintah dev server (mis. pnpm dev)"
-                className="flex-1 bg-transparent font-mono-code text-[11px] text-[#ECEFF4] placeholder-[#5F6B80] outline-none"
+                placeholder="Dev command (e.g. pnpm dev)"
+                className="flex-1 bg-transparent font-mono-code text-[11px] text-[#E5E7EB] placeholder-[#606570] outline-none"
               />
               {active.is_running ? (
                 <button
@@ -290,11 +290,9 @@ export function ProjectsTab({
               )}
             </div>
 
-            <div className="flex-1 overflow-y-auto p-2.5 font-mono-code text-[11px] leading-relaxed text-[#94A0B4]">
+            <div className="flex-1 overflow-y-auto p-2.5 font-mono-code text-[11px] leading-relaxed text-[#8B909A]">
               {activeLogs.length === 0 ? (
-                <span className="text-[#5F6B80]">
-                  Log dev server akan muncul di sini saat dijalankan.
-                </span>
+                <span className="text-[#606570]">No logs yet.</span>
               ) : (
                 activeLogs.map((line, i) => (
                   <div key={i} className="whitespace-pre-wrap break-all">
