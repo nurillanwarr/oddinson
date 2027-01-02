@@ -21,6 +21,7 @@ import { ClipboardTab } from "./components/ClipboardTab";
 import { SnippetsTab } from "./components/SnippetsTab";
 import { AutomationTab } from "./components/AutomationTab";
 import { SettingsModal } from "./components/SettingsModal";
+import { PixelMjolnirIcon } from "./components/PixelWeaponIcon";
 
 export function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("projects");
@@ -257,10 +258,10 @@ export function App() {
       >
         <div
           data-tauri-drag-region
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-sky-400/40 bg-sky-400/10"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-sky-400/35 bg-[#252526]"
           title="Oddinson"
         >
-          <span className="h-2.5 w-2.5 rounded-full border-2 border-sky-300" />
+          <PixelMjolnirIcon size={18} />
         </div>
 
         <div className="flex flex-1 items-center gap-2">

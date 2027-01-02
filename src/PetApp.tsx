@@ -623,7 +623,17 @@ export function PetApp() {
       })
       .then((u) => unlisteners.push(u));
 
+    const onWindowBlur = () => {
+      isHoveredRef.current = false;
+      isFileDraggingRef.current = false;
+      if (!prefsRef.current.paused && moodRef.current === "idle") {
+        setMood("walk");
+      }
+    };
+    window.addEventListener("blur", onWindowBlur);
+
     return () => {
+      window.removeEventListener("blur", onWindowBlur);
       unlisteners.forEach((u) => u());
     };
   }, [showBubble]);
@@ -716,6 +726,11 @@ export function PetApp() {
           setMood("walk");
         }
         return;
+      }
+
+      // Self-heal: if somehow stuck in idle/spin/thunder with idleTicks == 0, resume walking
+      if (m !== "walk") {
+        setMood("walk");
       }
 
       if (!prefsRef.current.low_animation) {
@@ -840,6 +855,10 @@ export function PetApp() {
     d.moved = false;
 
     if (!wasDrag) {
+      isHoveredRef.current = false;
+      if (!prefsRef.current.paused && moodRef.current === "idle") {
+        setMood("walk");
+      }
       api.openShelfAbovePet();
     } else {
       const b = boundsRef.current;
@@ -921,6 +940,10 @@ export function PetApp() {
       }}
       onContextMenu={(e) => {
         e.preventDefault();
+        isHoveredRef.current = false;
+        if (!prefsRef.current.paused && moodRef.current === "idle") {
+          setMood("walk");
+        }
         api.openPetMenu();
       }}
       title="Left-click: Drop Shelf · Right-click: Thor Menu · Drag: Lift Thor · Double-click: Thunder ⚡"

@@ -25,10 +25,10 @@ import {
   Trash2,
   Upload,
   X,
-  Zap,
 } from "lucide-react";
 import { api, events } from "./lib/tauri";
 import { extractDroppedImageUrl } from "./lib/dropUrl";
+import { PixelWeaponIcon } from "./components/PixelWeaponIcon";
 import {
   formatClock,
   ShelfTimerTab,
@@ -661,10 +661,10 @@ export function ShelfApp() {
           <button
             type="button"
             onClick={closeWithAnimation}
-            className="ml-0.5 flex h-6 w-6 items-center justify-center rounded-full border border-sky-400/40 bg-sky-400/15 text-yellow-300 transition hover:bg-sky-400/25"
+            className="ml-0.5 flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-[#22242A] transition hover:border-sky-400/50 hover:bg-white/10"
             title="Hide tray (Esc / Alt+Q)"
           >
-            <Zap className="h-3 w-3 fill-current" />
+            <PixelWeaponIcon skin={petPrefs.skin} size={18} />
           </button>
         </div>
       </div>
